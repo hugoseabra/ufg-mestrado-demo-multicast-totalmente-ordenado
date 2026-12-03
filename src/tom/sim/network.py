@@ -1,9 +1,10 @@
 """Discrete-event network with virtual time in milliseconds (tests only)."""
+
 from __future__ import annotations
 
 import heapq
 import itertools
-from typing import Callable
+from collections.abc import Callable
 
 from tom.core.packet import Packet
 from tom.net.shaper import LinkShaper

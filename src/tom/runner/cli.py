@@ -1,4 +1,5 @@
 """Command line: python -m tom.runner.cli demo <id> --target {sim,aws} [--panel] [--record]"""
+
 from __future__ import annotations
 
 import argparse
@@ -27,8 +28,11 @@ def demo(args) -> int:
                 from tom.runner.aws_target import http_halt_hook, load_inventory, run_naive_with_disorder, run_remote
 
                 inv = load_inventory(args.inventory)
-                kw = {"implicit_ack": implicit, "failure_hook": http_halt_hook(inv)}
-                r = run_naive_with_disorder(sc, inv, **kw) if mode == "naive" else run_remote(sc, mode, inv, **kw)
+                hook = http_halt_hook(inv)
+                if mode == "naive":
+                    r = run_naive_with_disorder(sc, inv, implicit_ack=implicit, failure_hook=hook)
+                else:
+                    r = run_remote(sc, mode, inv, implicit_ack=implicit, failure_hook=hook)
             run_dir = write_run(r, sc, Path(args.out))
             print(summary_text(r, sc))
             print(f"gravado em {run_dir}\n")

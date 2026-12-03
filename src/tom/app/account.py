@@ -3,6 +3,7 @@
 Deposit and interest do not commute: deposit-then-interest on 1000.00 gives
 1111.00, interest-then-deposit gives 1110.00. Replicas converge only if every
 one applies the operations in the same order (PRD RF-08)."""
+
 from __future__ import annotations
 
 import hashlib

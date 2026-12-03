@@ -1,4 +1,5 @@
 """The tests can detect the failures they guard against (PRD §8, controle negativo)."""
+
 from pathlib import Path
 
 from tom.runner import invariants as inv

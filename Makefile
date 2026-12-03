@@ -12,10 +12,19 @@ VA_A       = $$($(PYTHON) -c "import yaml;print(yaml.safe_load(open('$(INVENTORY
 SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no ec2-user@$(VA_A)
 IDS        = $(TF) output -json instance_ids | $(PYTHON) -c "import json,sys;print(' '.join(json.load(sys.stdin)['$(1)']))"
 
-.PHONY: test deploy wake measure demo demo-sim stop destroy health
+.PHONY: test lint format deploy wake measure demo demo-sim stop destroy health
 
 test:
 	$(PYTHON) -m pytest -q
+
+lint:  ## ruff (lint + format check) and mypy
+	$(PYTHON) -m ruff check src tests
+	$(PYTHON) -m ruff format --check src tests
+	$(PYTHON) -m mypy
+
+format:
+	$(PYTHON) -m ruff check --fix src tests
+	$(PYTHON) -m ruff format src tests
 
 demo-sim:  ## run a scenario in the simulator: make demo-sim SCENARIO=x1
 	$(PYTHON) -m tom.runner.cli demo $(SCENARIO) --target sim --panel

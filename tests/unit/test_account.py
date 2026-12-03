@@ -10,9 +10,12 @@ INT = Packet(sender=2, seq=0, ts=9, kind="MSG", payload={"op": "interest", "perc
 
 def test_fig59_orders():
     a, b = Account(), Account()
-    a.apply(DEP); a.apply(INT)
-    b.apply(INT); b.apply(DEP)
-    assert a.balance == Decimal("1111.00") and b.balance == Decimal("1110.00")
+    a.apply(DEP)
+    a.apply(INT)
+    b.apply(INT)
+    b.apply(DEP)
+    assert a.balance == Decimal("1111.00")
+    assert b.balance == Decimal("1110.00")
 
 
 def test_rounding_half_up():
@@ -23,12 +26,14 @@ def test_rounding_half_up():
 
 def test_log_hash_format():
     a = Account()
-    a.apply(DEP); a.apply(INT)
+    a.apply(DEP)
+    a.apply(INT)
     assert a.log == [(6, 1), (9, 2)]
     assert a.log_hash() == hashlib.sha256(b"6:1,9:2").hexdigest()
 
 
 def test_unknown_op_rejected():
     import pytest
-    with pytest.raises(ValueError):
+
+    with pytest.raises(ValueError, match="unknown account operation"):
         Account().apply(Packet(sender=1, seq=0, ts=1, kind="MSG", payload={"op": "withdraw"}))

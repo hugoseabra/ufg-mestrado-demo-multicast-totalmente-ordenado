@@ -2,6 +2,7 @@
 totally ordered multicast (§5.2, p. 263); this buffer enforces it on top of
 any transport by holding packets until all earlier ones from the same sender
 have arrived."""
+
 from __future__ import annotations
 
 from tom.core.packet import Packet
@@ -13,7 +14,7 @@ class FifoBuffer:
         self.peers = set(peers)
         self.enabled = enabled
         self._out_seq = 0
-        self.next_expected: dict[int, int] = {p: 0 for p in self.peers}
+        self.next_expected: dict[int, int] = dict.fromkeys(self.peers, 0)
         self.held: dict[int, dict[int, Packet]] = {p: {} for p in self.peers}
         self._seen: dict[int, set[int]] = {p: set() for p in self.peers}
         self.last_dropped: Packet | None = None

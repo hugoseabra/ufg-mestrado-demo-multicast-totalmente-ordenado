@@ -11,19 +11,26 @@ request are ignored, so a late ACK from a past round never blocks the head
 (p. 266). Cost: 3·(N−1) messages per entry and exit.
 
 coordinated=False is the negative control (design §7): enter as soon as asked."""
+
 from __future__ import annotations
 
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from tom.core.clock import LamportClock
-from tom.core.events import Event, Output
+from tom.core.events import Event, EventKind, Output
 from tom.core.packet import MsgKey, Packet
 
 
 class Mutex:
-    def __init__(self, node_id: int, members: list[int], coordinated: bool, initial_clock: int = 0,
-                 wall: Callable[[], float] = time.time) -> None:
+    def __init__(
+        self,
+        node_id: int,
+        members: list[int],
+        coordinated: bool,
+        initial_clock: int = 0,
+        wall: Callable[[], float] = time.time,
+    ) -> None:
         self.node_id = node_id
         self.members = sorted(members)
         self.others = [m for m in self.members if m != node_id]
@@ -50,7 +57,14 @@ class Mutex:
         self._seq += 1
         return s
 
-    def _event(self, kind, key=None, packet_kind=None, peer=None, ref=None) -> Event:
+    def _event(
+        self,
+        kind: EventKind,
+        key: MsgKey | None = None,
+        packet_kind: str | None = None,
+        peer: int | None = None,
+        ref: MsgKey | None = None,
+    ) -> Event:
         return Event(kind, self.node_id, self.clock, key, packet_kind, self.wall(), peer, ref)
 
     def request(self) -> Output:
@@ -95,6 +109,7 @@ class Mutex:
             self._enter(out)
 
     def _enter(self, out: Output) -> None:
+        assert self.my_request is not None
         self.in_cs = True
         self.entries.append(self.my_request)
         out.events.append(self._event("CS_ENTER", self.my_request, "ENTER"))

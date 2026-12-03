@@ -1,5 +1,6 @@
 """PRD §8: 200 seeds, 3 to 8 nodes, up to 50 operations per node, random delays and
 reordering, FIFO on — the six invariants hold in every run."""
+
 import random
 
 import pytest

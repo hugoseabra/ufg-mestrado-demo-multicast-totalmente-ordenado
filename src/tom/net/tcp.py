@@ -1,11 +1,12 @@
 """TCP transport: one persistent connection per ordered pair of nodes (node i opens
 to j), one JSON packet per line. Multicast = reliable point-to-point sends over
 TCP, as the book describes (§8.4, p. 527)."""
+
 from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Callable
+from collections.abc import Callable
 
 from tom.core.packet import Packet
 from tom.net.shaper import LinkShaper
@@ -15,8 +16,7 @@ log = logging.getLogger("tom.tcp")
 
 
 class TcpTransport:
-    def __init__(self, cfg: NodeConfig, on_packet: Callable[[Packet], None],
-                 shaper: LinkShaper | None = None) -> None:
+    def __init__(self, cfg: NodeConfig, on_packet: Callable[[Packet], None], shaper: LinkShaper | None = None) -> None:
         self.cfg = cfg
         self.on_packet = on_packet
         self.shaper = shaper

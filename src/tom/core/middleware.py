@@ -9,16 +9,18 @@ baseline of Fig. 5.9 (p. 262).
 mode="tom": hold-back queue ordered by (ts, sender) + ACK to every member;
 deliver the head once every other process has acknowledged it (p. 263).
 """
+
 from __future__ import annotations
 
 import time
-from typing import Callable, Literal
+from collections.abc import Callable
+from typing import Literal
 
 from tom.core.clock import LamportClock
-from tom.core.events import Event, Output
+from tom.core.events import Event, EventKind, Output
 from tom.core.fifo import FifoBuffer
 from tom.core.holdback import HoldBackQueue
-from tom.core.packet import MsgKey, Packet
+from tom.core.packet import MsgKey, Packet, PacketKind
 
 Mode = Literal["naive", "tom"]
 
@@ -66,11 +68,18 @@ class Middleware:
     def clock(self) -> int:
         return self._clock.value
 
-    def _event(self, kind, key=None, packet_kind=None, peer=None, ref=None) -> Event:
+    def _event(
+        self,
+        kind: EventKind,
+        key: MsgKey | None = None,
+        packet_kind: str | None = None,
+        peer: int | None = None,
+        ref: MsgKey | None = None,
+    ) -> Event:
         return Event(kind, self.node_id, self.clock, key, packet_kind, self.wall(), peer, ref)
 
     # -- application side ----------------------------------------------------
-    def multicast(self, payload: dict, kind: str = "MSG") -> Output:
+    def multicast(self, payload: dict, kind: PacketKind = "MSG") -> Output:
         ts = self._clock.tick_send()  # p. 263: timestamp with the current (incremented) clock
         p = Packet(sender=self.node_id, seq=self.fifo.next_out_seq(), ts=ts, kind=kind, payload=payload)
         out = Output([p], [], [self._event("SEND", p.key, kind)])

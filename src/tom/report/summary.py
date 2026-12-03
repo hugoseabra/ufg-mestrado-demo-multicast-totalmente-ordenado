@@ -1,7 +1,9 @@
 """Per-run report: events.jsonl, summary.txt (Portuguese) and spacetime.png (PRD §9)."""
+
 from __future__ import annotations
 
 import json
+import math
 import time
 from pathlib import Path
 
@@ -23,7 +25,7 @@ def summary_text(result: RunResult, scenario) -> str:
     ]
     for n in sorted(result.nodes):
         p50, p99 = delivery_latency_ms(result, n)
-        if p50 == p50:  # not NaN: this node sent something
+        if not math.isnan(p50):  # this node sent something
             lines.append(f"  nó {n}: p50 {p50:.1f}  p99 {p99:.1f}")
     lines.append("réplica: saldo | hash do log | entregas")
     for n, r in sorted(result.nodes.items()):
@@ -56,8 +58,20 @@ def write_run(result: RunResult, scenario, out_dir: Path) -> Path:
 
 def result_to_dict(result: RunResult) -> dict:
     return {
-        "mode": result.mode, "packets": result.packets, "multicasts": result.multicasts, "meta": result.meta,
-        "nodes": {str(n): {"arrivals": r.arrivals, "log": r.log, "balance": str(r.balance), "log_hash": r.log_hash,
-                           "max_queue": r.max_queue, "fifo_held": r.fifo_held, "stopped": r.stopped}
-                  for n, r in result.nodes.items()},
+        "mode": result.mode,
+        "packets": result.packets,
+        "multicasts": result.multicasts,
+        "meta": result.meta,
+        "nodes": {
+            str(n): {
+                "arrivals": r.arrivals,
+                "log": r.log,
+                "balance": str(r.balance),
+                "log_hash": r.log_hash,
+                "max_queue": r.max_queue,
+                "fifo_held": r.fifo_held,
+                "stopped": r.stopped,
+            }
+            for n, r in result.nodes.items()
+        },
     }

@@ -1,6 +1,7 @@
 """Slide 15/16 (§5.2, p. 263-264): m1 and m2 concurrent; P3 and P4 receive m2 before m1,
 yet every process delivers m1 then m2. One clock rule (slide 14's): sending an ACK ticks
 the clock, so P1/P2 values are one above slide 16 (PRD §15, design §7)."""
+
 from tom.core.middleware import Middleware
 
 
@@ -28,7 +29,8 @@ def test_slide15_concurrent_m2():
 
     ts = {k: p.ts for k, p in pk.items()}
     assert ts == {"m1": 6, "ack1_2": 8, "m2": 9, "ack2_1": 11, "ack2_3": 11, "ack1_3": 13, "ack2_4": 15, "ack1_4": 18}
-    assert n[3].clock == 13 and n[4].clock == 18
+    assert n[3].clock == 13
+    assert n[4].clock == 18
 
     rest = {
         1: ["ack2_3", "ack1_3", "ack2_4", "ack1_4"],
@@ -41,5 +43,6 @@ def test_slide15_concurrent_m2():
             if name in pk:
                 n[i].receive(pk[name])
 
-    assert n[3].arrivals[:2] == [(9, 2), (6, 1)] and n[4].arrivals == [(9, 2), (6, 1)]
+    assert n[3].arrivals[:2] == [(9, 2), (6, 1)]
+    assert n[4].arrivals == [(9, 2), (6, 1)]
     assert all(x.log == [(6, 1), (9, 2)] for x in n.values())

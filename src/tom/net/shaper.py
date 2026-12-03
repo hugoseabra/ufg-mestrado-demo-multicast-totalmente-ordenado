@@ -2,6 +2,7 @@
 
 Used by the simulator and, on EC2, by the node transport to inject delays
 deterministically (fixed seed) for the scenarios marked "Teste" in the PRD."""
+
 from __future__ import annotations
 
 import json
@@ -19,10 +20,7 @@ def _matrix(nodes, same_region_ms: float, cross_region_ms: float) -> Matrix:
         return 0 if n in VIRGINIA else 1
 
     return {
-        (a, b): same_region_ms if region(a) == region(b) else cross_region_ms
-        for a in nodes
-        for b in nodes
-        if a != b
+        (a, b): same_region_ms if region(a) == region(b) else cross_region_ms for a in nodes for b in nodes if a != b
     }
 
 

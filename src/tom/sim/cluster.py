@@ -1,12 +1,13 @@
 """A group of middleware instances wired to a SimNetwork (tests and demos in simulation)."""
+
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, cast
 
 from tom.app.account import Account, log_hash
 from tom.core.events import Output
-from tom.core.middleware import Middleware
+from tom.core.middleware import Middleware, Mode
 from tom.net.shaper import LinkShaper
 from tom.runner.metrics import NodeResult, RunResult
 from tom.sim.network import SimNetwork
@@ -38,7 +39,7 @@ class SimCluster:
             m: Middleware(
                 m,
                 self.members,
-                mode,
+                cast(Mode, mode),
                 fifo=fifo,
                 initial_clock=initial_clocks.get(m, 0),
                 implicit_ack=implicit_ack,

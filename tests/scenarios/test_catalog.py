@@ -1,4 +1,5 @@
 """Every scenario YAML, in every mode it declares, against its expect block (PRD §7)."""
+
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ FILES = sorted(ROOT.glob("*.yaml"))
 CASES = [(f, m) for f in FILES for m in load_scenario(f).modes]
 
 
-@pytest.mark.parametrize("path,mode", CASES, ids=[f"{f.stem}-{m}" for f, m in CASES])
+@pytest.mark.parametrize(("path", "mode"), CASES, ids=[f"{f.stem}-{m}" for f, m in CASES])
 def test_scenario_expectations(path, mode):
     sc = load_scenario(path)
     for implicit in sc.implicit_ack:
@@ -42,7 +43,10 @@ def test_x2_latencies():
 
 def test_x3b_same_network_as_x3a():
     a, b = load_scenario(ROOT / "x3a.yaml"), load_scenario(ROOT / "x3b.yaml")
-    assert a.network == b.network and a.workload == b.workload and not a.fifo and b.fifo
+    assert a.network == b.network
+    assert a.workload == b.workload
+    assert not a.fifo
+    assert b.fifo
 
 
 def test_x4_slower_than_baseline():
@@ -59,7 +63,8 @@ def test_e1_same_order_fewer_packets():
     sc = load_scenario(ROOT / "e1.yaml")
     off = run_sim(sc, "tom", implicit_ack=False)
     on = run_sim(sc, "tom", implicit_ack=True)
-    assert inv.check_tom(on) == [] and inv.check_tom(off) == []
+    assert inv.check_tom(on) == []
+    assert inv.check_tom(off) == []
     assert on.packets < off.packets
     # Skipping ACKs ticks clocks less, so (ts, id) — and the order between concurrent
     # operations — may differ from the explicit-ACK run. Same operations, total order in each run.

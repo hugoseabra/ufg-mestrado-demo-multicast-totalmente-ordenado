@@ -1,4 +1,5 @@
 """Starts real node processes on localhost (distinct ports; allowed only in tests)."""
+
 import subprocess
 import sys
 import time
@@ -40,9 +41,10 @@ class Fleet:
 
     def start(self, i, **overrides):
         path = node_config(i, self.members, self.tmp_path, **overrides)
-        log = open(self.tmp_path / f"node{i}.log", "w")
-        self.procs[i] = subprocess.Popen([sys.executable, "-m", "tom.node.server", "--config", str(path)],
-                                         stdout=log, stderr=subprocess.STDOUT)
+        log = open(self.tmp_path / f"node{i}.log", "w")  # noqa: SIM115 — lives as long as the process
+        self.procs[i] = subprocess.Popen(
+            [sys.executable, "-m", "tom.node.server", "--config", str(path)], stdout=log, stderr=subprocess.STDOUT
+        )
         deadline = time.time() + 15
         while time.time() < deadline:
             try:

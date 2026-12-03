@@ -14,7 +14,8 @@ def msg(ts, sender):
 
 def test_empty_head_is_none():
     q = HoldBackQueue(others)
-    assert q.head() is None and len(q) == 0
+    assert q.head() is None
+    assert len(q) == 0
 
 
 def test_orders_by_ts_then_id():
@@ -43,7 +44,8 @@ def test_pop_clears_acks():
     q.add(msg(6, 1))
     q.ack((6, 1), by=2)
     assert q.pop_head().key == (6, 1)
-    assert q.acked_by((6, 1)) == set() and len(q) == 0
+    assert q.acked_by((6, 1)) == set()
+    assert len(q) == 0
 
 
 def test_snapshot_lists_missing_acks_in_order():

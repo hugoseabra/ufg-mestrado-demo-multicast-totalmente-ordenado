@@ -1,8 +1,12 @@
 """Mutex nodes over a SimNetwork (E2)."""
+
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from tom.app.mutex import Mutex
-from tom.core.events import Output
+from tom.core.events import Event, Output
+from tom.core.packet import Packet
 from tom.net.shaper import LinkShaper
 from tom.runner.metrics import NodeResult, RunResult
 from tom.sim.network import SimNetwork
@@ -14,11 +18,19 @@ class MutexCluster:
         self.cs_ms = cs_ms
         self.net = SimNetwork(shaper)
         self.requests = 0
-        wall = lambda: self.net.now_ms / 1000.0  # noqa: E731
-        self.nodes = {m: Mutex(m, self.members, coordinated, wall=wall) for m in self.members}
-        self.events = {m: [] for m in self.members}
+        self.nodes = {m: Mutex(m, self.members, coordinated, wall=self._wall) for m in self.members}
+        self.events: dict[int, list[Event]] = {m: [] for m in self.members}
         for m in self.members:
-            self.net.register(m, lambda p, m=m: self._apply(m, self.nodes[m].receive(p)))
+            self.net.register(m, self._receiver(m))
+
+    def _wall(self) -> float:
+        return self.net.now_ms / 1000.0
+
+    def _receiver(self, node: int) -> Callable[[Packet], None]:
+        def handle(p: Packet) -> None:
+            self._apply(node, self.nodes[node].receive(p))
+
+        return handle
 
     def _apply(self, node: int, out: Output) -> None:
         self.events[node] += out.events
@@ -42,8 +54,16 @@ class MutexCluster:
     def run(self, mode: str = "tom") -> RunResult:
         self.net.run_until_idle()
         nodes = {
-            m: NodeResult(node=m, arrivals=[], log=list(mx.entries), balance=None, log_hash="",
-                          events=list(self.events[m]), max_queue=mx.max_queue, fifo_held=0)
+            m: NodeResult(
+                node=m,
+                arrivals=[],
+                log=list(mx.entries),
+                balance=None,
+                log_hash="",
+                events=list(self.events[m]),
+                max_queue=mx.max_queue,
+                fifo_held=0,
+            )
             for m, mx in self.nodes.items()
         }
         return RunResult(nodes=nodes, packets=self.net.packets, mode=mode, multicasts=self.requests)

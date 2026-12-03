@@ -34,15 +34,29 @@ def test_verdict_divergiram():
 def test_side_by_side_balances():
     sc = load_scenario(ROOT / "x1.yaml")
     out = text(render_side_by_side(run_sim(sc, "naive"), run_sim(sc, "tom"), compact=True), width=220)
-    assert "1111.00" in out and "1110.00" in out
-    assert "naive" in out and "tom" in out
+    assert "1111.00" in out
+    assert "1110.00" in out
+    assert "naive" in out
+    assert "tom" in out
 
 
 def test_columns_show_queue_and_missing_acks():
-    states = {1: {"node": 1, "region": "us-east-1", "clock": 9, "arrivals": [[6, 1]], "log": [],
-                  "queue": [{"key": [6, 1], "missing_acks": [3, 4]}], "held": 2, "balance": "1000.00"}}
+    states = {
+        1: {
+            "node": 1,
+            "region": "us-east-1",
+            "clock": 9,
+            "arrivals": [[6, 1]],
+            "log": [],
+            "queue": [{"key": [6, 1], "missing_acks": [3, 4]}],
+            "held": 2,
+            "balance": "1000.00",
+        }
+    }
     out = text(render(states, None, compact=False))
-    assert "faltam 3,4" in out and "9" in out and "2" in out
+    assert "faltam 3,4" in out
+    assert "9" in out
+    assert "2" in out
 
 
 def test_replay_reconstructs_final_logs(tmp_path):

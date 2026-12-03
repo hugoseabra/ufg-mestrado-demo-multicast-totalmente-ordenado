@@ -1,5 +1,8 @@
 """Invariants of PRD §8. Each takes a RunResult and returns a list of violations."""
+
 from __future__ import annotations
+
+import itertools
 
 from tom.core.packet import MsgKey
 from tom.runner.metrics import RunResult, arrivals_differ, converged
@@ -17,7 +20,7 @@ def _sent(r: RunResult) -> dict[int, list[MsgKey]]:
     out: dict[int, list[MsgKey]] = {}
     for n in r.nodes.values():
         for e in n.events:
-            if e.kind == "SEND" and e.packet_kind in ("MSG", "ENTER") and e.node == n.node:
+            if e.kind == "SEND" and e.packet_kind in ("MSG", "ENTER") and e.node == n.node and e.key is not None:
                 out.setdefault(n.node, []).append(e.key)
     return out
 
@@ -27,8 +30,11 @@ def total_order(r: RunResult) -> list[str]:
     if not alive:
         return []
     ref = alive[0]
-    return [f"node {n.node} delivered {n.log} but node {ref.node} delivered {ref.log}"
-            for n in alive[1:] if n.log != ref.log]
+    return [
+        f"node {n.node} delivered {n.log} but node {ref.node} delivered {ref.log}"
+        for n in alive[1:]
+        if n.log != ref.log
+    ]
 
 
 def validity(r: RunResult) -> list[str]:
@@ -83,8 +89,11 @@ def convergence(r: RunResult) -> list[str]:
 
 def prefix_consistency(r: RunResult) -> list[str]:
     longest = max((n.log for n in r.nodes.values()), key=len, default=[])
-    return [f"node {n.node} log {n.log} is not a prefix of {longest}"
-            for n in r.nodes.values() if n.log != longest[: len(n.log)]]
+    return [
+        f"node {n.node} log {n.log} is not a prefix of {longest}"
+        for n in r.nodes.values()
+        if n.log != longest[: len(n.log)]
+    ]
 
 
 def _cs_intervals(r: RunResult):
@@ -102,8 +111,11 @@ def _cs_intervals(r: RunResult):
 
 def mutex_safety(r: RunResult) -> list[str]:
     iv = _cs_intervals(r)
-    return [f"nodes {a[2]} and {b[2]} were in the critical section together"
-            for a, b in zip(iv, iv[1:]) if b[0] < a[1]]
+    return [
+        f"nodes {a[2]} and {b[2]} were in the critical section together"
+        for a, b in itertools.pairwise(iv)
+        if b[0] < a[1]
+    ]
 
 
 def mutex_order(r: RunResult) -> list[str]:
@@ -119,8 +131,12 @@ TOM_INVARIANTS = {
     "ts_order": ts_order,
     "convergence": convergence,
 }
-ALL = {**TOM_INVARIANTS, "prefix_consistency": prefix_consistency,
-       "mutex_safety": mutex_safety, "mutex_order": mutex_order}
+ALL = {
+    **TOM_INVARIANTS,
+    "prefix_consistency": prefix_consistency,
+    "mutex_safety": mutex_safety,
+    "mutex_order": mutex_order,
+}
 
 
 def check_tom(r: RunResult) -> list[str]:
@@ -157,8 +173,9 @@ def check_expect(sc, mode: str, r: RunResult) -> list[str]:
                 out.append(f"node {n}: balance {r.nodes[n].balance}, expected {value}")
     if "first_delivered_sender" in exp:
         want = exp.pop("first_delivered_sender")
-        out += [f"node {n.node} first delivered {n.log[:1]}" for n in r.nodes.values()
-                if not n.log or n.log[0][1] != want]
+        out += [
+            f"node {n.node} first delivered {n.log[:1]}" for n in r.nodes.values() if not n.log or n.log[0][1] != want
+        ]
     if "timestamps" in exp:
         want = exp.pop("timestamps")
         got = sorted(e.clock for n in r.nodes.values() for e in n.events if e.kind == "SEND")
@@ -181,20 +198,24 @@ def check_expect(sc, mode: str, r: RunResult) -> list[str]:
                 out.append(f"node {n}: first arrivals by sender {first}, expected {sender_order}")
     if exp.pop("blocked_after_failure", False):
         t_fail = r.meta.get("t0", 0.0) + min(f.at_ms for f in sc.failures) / 1000.0
-        late = {e.key for n in r.nodes.values() for e in n.events
-                if e.kind == "SEND" and e.packet_kind == "MSG" and e.wall >= t_fail}
-        for n in r.nodes.values():
-            got = late & set(n.log)
-            if got:
-                out.append(f"node {n.node} delivered {sorted(got)} after the failure")
-        if not late:
+        late_keys = {
+            e.key
+            for nr in r.nodes.values()
+            for e in nr.events
+            if e.kind == "SEND" and e.packet_kind == "MSG" and e.wall >= t_fail and e.key is not None
+        }
+        for nr in r.nodes.values():
+            hit = late_keys & set(nr.log)
+            if hit:
+                out.append(f"node {nr.node} delivered {sorted(hit)} after the failure")
+        if not late_keys:
             out.append("no message was sent after the failure")
     for item in exp.pop("latency_ms", []):
-        node = r.nodes[item["from"]]
-        key = next(k for k in node.log if k[1] == item["from"])
-        got = latency_ms(r, key, item["at"])
-        if abs(got - item["ms"]) > item.get("tol", 5):
-            out.append(f"latency {item['from']}->{item['at']} = {got:.1f} ms, expected ~{item['ms']}")
+        origin = r.nodes[item["from"]]
+        key = next(k for k in origin.log if k[1] == item["from"])
+        got_ms = latency_ms(r, key, item["at"])
+        if abs(got_ms - item["ms"]) > item.get("tol", 5):
+            out.append(f"latency {item['from']}->{item['at']} = {got_ms:.1f} ms, expected ~{item['ms']}")
     for k in exp:
         out.append(f"unknown expect key {k!r}")
     return out

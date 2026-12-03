@@ -1,4 +1,5 @@
 """Node configuration (/etc/tom/node.yaml)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
@@ -26,8 +27,13 @@ class ShaperConfig:
         return cls(overrides=ov, **{k: v for k, v in d.items() if k in {"enabled", "seed", "jitter_ms", "reorder"}})
 
     def to_dict(self) -> dict:
-        return {"enabled": self.enabled, "seed": self.seed, "jitter_ms": self.jitter_ms, "reorder": self.reorder,
-                "overrides": {f"{a}->{b}": ms for (a, b), ms in self.overrides.items()}}
+        return {
+            "enabled": self.enabled,
+            "seed": self.seed,
+            "jitter_ms": self.jitter_ms,
+            "reorder": self.reorder,
+            "overrides": {f"{a}->{b}": ms for (a, b), ms in self.overrides.items()},
+        }
 
 
 @dataclass

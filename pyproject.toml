@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 panel = ["rich>=13.7", "matplotlib>=3.8"]
-dev = ["pytest>=8.0", "rich>=13.7", "matplotlib>=3.8"]
+dev = ["pytest>=8.0", "rich>=13.7", "matplotlib>=3.8", "ruff>=0.8", "mypy>=1.13", "types-PyYAML"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -24,3 +24,37 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["slow: long-running property tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "C4", "PT", "RET"]
+ignore = [
+    "PLR2004",  # magic numbers: scenario values (35 ms, 1111.00) are the point of the tests
+    "PLR0913",  # constructors mirror the PRD's configuration keys
+    "RUF001", "RUF002", "RUF003",  # Portuguese text and the book's symbols (·, →, ×)
+    "PLC0415",  # lazy imports on purpose: matplotlib/rich/httpx only when used; breaks a sim<->runner cycle
+    "PLR0917",  # positional constructor arguments mirror the plan's interfaces
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR0915", "B023"]
+"src/tom/runner/invariants.py" = ["PLR0912", "PLR0915"]  # check_expect: one branch per documented expect key
+
+[tool.ruff.lint.isort]
+known-first-party = ["tom"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["tom"]
+mypy_path = "src"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["tom.core.*", "tom.app.*"]
+disallow_untyped_defs = true

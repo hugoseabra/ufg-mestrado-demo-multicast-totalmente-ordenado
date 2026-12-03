@@ -10,8 +10,12 @@ INT = {"op": "interest", "percent": "1"}
 
 
 def test_matrices():
-    assert INTRA_MS[(1, 2)] == 1 and (1, 5) not in INTRA_MS
-    assert INTER_MS[(1, 2)] == 1 and INTER_MS[(5, 8)] == 1 and INTER_MS[(1, 5)] == 35 and INTER_MS[(8, 4)] == 35
+    assert INTRA_MS[(1, 2)] == 1
+    assert (1, 5) not in INTRA_MS
+    assert INTER_MS[(1, 2)] == 1
+    assert INTER_MS[(5, 8)] == 1
+    assert INTER_MS[(1, 5)] == 35
+    assert INTER_MS[(8, 4)] == 35
 
 
 def test_inter_latency():
@@ -25,7 +29,8 @@ def test_inter_latency():
 
 def test_overrides_win():
     s = LinkShaper(seed=0, base_ms=INTER_MS, overrides={(1, 5): 800})
-    assert s.delay(1, 5) == 800 and s.delay(5, 1) == 35
+    assert s.delay(1, 5) == 800
+    assert s.delay(5, 1) == 35
 
 
 def arrival_order(seed):
@@ -50,8 +55,9 @@ def test_same_seed_same_result():
 
 
 def cluster(mode="tom", seed=0, jitter=0.0):
-    c = SimCluster([1, 2, 5, 6], mode, True, {}, False, "account",
-                   LinkShaper(seed=seed, base_ms=INTER_MS, jitter_ms=jitter))
+    c = SimCluster(
+        [1, 2, 5, 6], mode, True, {}, False, "account", LinkShaper(seed=seed, base_ms=INTER_MS, jitter_ms=jitter)
+    )
     c.op(0, 1, DEP)
     c.op(0, 5, INT)
     return c
@@ -59,11 +65,13 @@ def cluster(mode="tom", seed=0, jitter=0.0):
 
 def test_naive_inter_diverges_tom_converges():
     naive = cluster("naive").run()
-    assert naive.nodes[1].balance == Decimal("1111.00") and naive.nodes[5].balance == Decimal("1110.00")
+    assert naive.nodes[1].balance == Decimal("1111.00")
+    assert naive.nodes[5].balance == Decimal("1110.00")
     tom = cluster("tom").run()
     assert len({r.balance for r in tom.nodes.values()}) == 1
     assert len({r.log_hash for r in tom.nodes.values()}) == 1
-    assert tom.mode == "tom" and tom.packets == 2 * 3 + 2 * 3 * 3
+    assert tom.mode == "tom"
+    assert tom.packets == 2 * 3 + 2 * 3 * 3
 
 
 def test_stopped_node_neither_sends_nor_receives():
@@ -72,4 +80,5 @@ def test_stopped_node_neither_sends_nor_receives():
     c.op(1, 1, DEP)
     c.op(2, 3, INT)
     r = c.run()
-    assert r.nodes[3].log == [] and r.nodes[2].log == r.nodes[1].log == [(1, 1)]
+    assert r.nodes[3].log == []
+    assert r.nodes[2].log == r.nodes[1].log == [(1, 1)]

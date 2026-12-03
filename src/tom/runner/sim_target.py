@@ -1,5 +1,8 @@
 """Runs a scenario in the deterministic simulator."""
+
 from __future__ import annotations
+
+from typing import Literal, cast
 
 from tom.net.shaper import INTER_MS, INTRA_MS, LinkShaper
 from tom.runner.metrics import RunResult
@@ -22,14 +25,22 @@ def make_shaper(sc: Scenario, seed: int | None = None, overrides=None, matrix=No
     )
 
 
-def run_sim(sc: Scenario, mode: str, implicit_ack: bool = False, seed: int | None = None,
-            overrides=None, matrix=None) -> RunResult:
+def run_sim(
+    sc: Scenario, mode: str, implicit_ack: bool = False, seed: int | None = None, overrides=None, matrix=None
+) -> RunResult:
     if sc.app == "mutex":
         from tom.sim.mutex_cluster import run_mutex_sim
 
         return run_mutex_sim(sc, mode, make_shaper(sc, seed, overrides, matrix))
-    cluster = SimCluster(sc.members, mode, sc.fifo, sc.initial_clocks, implicit_ack, sc.app,
-                         make_shaper(sc, seed, overrides, matrix))
+    cluster = SimCluster(
+        sc.members,
+        mode,
+        sc.fifo,
+        sc.initial_clocks,
+        implicit_ack,
+        cast(Literal["account", "mutex"], sc.app),
+        make_shaper(sc, seed, overrides, matrix),
+    )
     for f in sc.failures:
         cluster.stop(f.at_ms, f.node)
     for op in sc.workload:

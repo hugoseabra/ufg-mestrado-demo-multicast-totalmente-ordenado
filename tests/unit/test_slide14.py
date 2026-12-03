@@ -1,4 +1,5 @@
 """Slide 14 / book §5.2 p. 263-264: exact Lamport values with ACKs overtaking m1."""
+
 from tom.core.middleware import Middleware
 
 MEMBERS = [1, 2, 3, 4]
@@ -32,7 +33,10 @@ def test_slide14_values():
         events += o.events
     (ack4,) = o.send
 
-    assert m1.ts == 6 and ack2.ts == 8 and ack3.ts == 11 and ack4.ts == 14
+    assert m1.ts == 6
+    assert ack2.ts == 8
+    assert ack3.ts == 11
+    assert ack4.ts == 14
     assert clocks(2, events) == [7, 8]
     assert clocks(3, events) == [9, 10, 11]
     assert clocks(4, events) == [9, 12, 13, 14]

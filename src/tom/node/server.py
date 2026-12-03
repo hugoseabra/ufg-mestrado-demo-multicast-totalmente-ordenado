@@ -1,13 +1,14 @@
 """Node process: middleware + application + TCP transport + HTTP control API (PRD RF-11).
 
 Run: python -m tom.node.server --config /etc/tom/node.yaml"""
+
 from __future__ import annotations
 
 import argparse
 import asyncio
 import logging
 import time
-from decimal import Decimal
+from typing import cast
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -16,7 +17,7 @@ from pydantic import BaseModel
 from tom.app.account import Account, log_hash
 from tom.app.mutex import Mutex
 from tom.core.events import Output
-from tom.core.middleware import Middleware
+from tom.core.middleware import Middleware, Mode
 from tom.core.packet import Packet
 from tom.net.shaper import LinkShaper
 from tom.net.tcp import TcpTransport
@@ -59,13 +60,19 @@ class NodeRuntime:
         c = self.cfg
         self.events: list[dict] = []
         self.account = Account()
+        self.mw: Middleware | None = None
+        self.mutex: Mutex | None = None
         if c.app == "mutex":
-            self.mw = None
             self.mutex = Mutex(c.node_id, c.members, coordinated=(c.mode == "tom"), initial_clock=c.initial_clock)
         else:
-            self.mutex = None
-            self.mw = Middleware(c.node_id, c.members, c.mode, fifo=c.fifo, initial_clock=c.initial_clock,
-                                 implicit_ack=c.implicit_ack)
+            self.mw = Middleware(
+                c.node_id,
+                c.members,
+                cast(Mode, c.mode),
+                fifo=c.fifo,
+                initial_clock=c.initial_clock,
+                implicit_ack=c.implicit_ack,
+            )
         self.packets_at_reset = self.transport.packets_sent
 
     # -- protocol ---------------------------------------------------------------
@@ -79,6 +86,7 @@ class NodeRuntime:
         if self.mutex is not None:
             self._apply(self.mutex.receive(p))
         else:
+            assert self.mw is not None
             self._apply(self.mw.receive(p, will_multicast=self._will_multicast()))
 
     def _apply(self, out: Output) -> None:
@@ -92,8 +100,9 @@ class NodeRuntime:
         for dst, p in out.direct:
             self.transport.send_to(dst, p)
         if self.mutex is not None and any(e.kind == "CS_ENTER" for e in out.events):
+            mutex = self.mutex
             loop = asyncio.get_running_loop()
-            self._timers.append(loop.call_later(self.cfg.cs_ms / 1000.0, lambda: self._apply(self.mutex.release())))
+            self._timers.append(loop.call_later(self.cfg.cs_ms / 1000.0, lambda: self._apply(mutex.release())))
 
     def fire(self, at_wall: float, payload: dict) -> None:
         if at_wall in self._pending_ops:
@@ -101,6 +110,7 @@ class NodeRuntime:
         if self.mutex is not None:
             self._apply(self.mutex.request())
         else:
+            assert self.mw is not None
             self._apply(self.mw.multicast(payload))
 
     def schedule(self, at_wall: float, payload: dict) -> None:
@@ -108,7 +118,8 @@ class NodeRuntime:
         if self.halted:
             raise HTTPException(409, "node is halted")
         if at_wall < now + MIN_LEAD_S:
-            raise HTTPException(409, f"at_wall is {now - at_wall:.3f} s in the past (or too close); refusing to fire late")
+            late = now - at_wall
+            raise HTTPException(409, f"at_wall is {late:.3f} s in the past (or too close); refusing to fire late")
         self._pending_ops.append(at_wall)
         loop = asyncio.get_running_loop()
         self._timers.append(loop.call_later(at_wall - now, self.fire, at_wall, payload))
@@ -140,20 +151,48 @@ class NodeRuntime:
         c = self.cfg
         if self.mutex is not None:
             m = self.mutex
-            return {"node": c.node_id, "region": c.region, "zone": c.zone, "mode": c.mode, "app": c.app,
-                    "clock": m.clock, "balance": None, "queue": [list(k) + [kind] for k, kind in m.queue],
-                    "log": [list(k) for k in m.entries], "log_hash": log_hash(m.entries), "arrivals": [],
-                    "in_cs": m.in_cs, "fifo_held": 0, "held": 0, "max_queue": m.max_queue,
-                    "packets": self.transport.packets_sent - self.packets_at_reset, "halted": self.halted}
-        mw = self.mw
-        return {"node": c.node_id, "region": c.region, "zone": c.zone, "mode": c.mode, "app": c.app,
-                "clock": mw.clock, "balance": str(self.account.balance), "queue": mw.queue.snapshot(),
-                "log": [list(k) for k in mw.log], "log_hash": log_hash(mw.log),
-                "arrivals": [list(k) for k in mw.arrivals], "fifo_held": mw.fifo_held,
-                "held": mw.fifo.held_count(), "max_queue": mw.max_queue,
+            return {
+                "node": c.node_id,
+                "region": c.region,
+                "zone": c.zone,
+                "mode": c.mode,
+                "app": c.app,
+                "clock": m.clock,
+                "balance": None,
+                "queue": [[*list(k), kind] for k, kind in m.queue],
+                "log": [list(k) for k in m.entries],
+                "log_hash": log_hash(m.entries),
+                "arrivals": [],
+                "in_cs": m.in_cs,
+                "fifo_held": 0,
+                "held": 0,
+                "max_queue": m.max_queue,
                 "packets": self.transport.packets_sent - self.packets_at_reset,
-                "fifo": c.fifo, "implicit_ack": c.implicit_ack, "shaper": c.shaper.to_dict(),
-                "halted": self.halted}
+                "halted": self.halted,
+            }
+        mw = self.mw
+        assert mw is not None
+        return {
+            "node": c.node_id,
+            "region": c.region,
+            "zone": c.zone,
+            "mode": c.mode,
+            "app": c.app,
+            "clock": mw.clock,
+            "balance": str(self.account.balance),
+            "queue": mw.queue.snapshot(),
+            "log": [list(k) for k in mw.log],
+            "log_hash": log_hash(mw.log),
+            "arrivals": [list(k) for k in mw.arrivals],
+            "fifo_held": mw.fifo_held,
+            "held": mw.fifo.held_count(),
+            "max_queue": mw.max_queue,
+            "packets": self.transport.packets_sent - self.packets_at_reset,
+            "fifo": c.fifo,
+            "implicit_ack": c.implicit_ack,
+            "shaper": c.shaper.to_dict(),
+            "halted": self.halted,
+        }
 
 
 def build_app(rt: NodeRuntime) -> FastAPI:
@@ -199,8 +238,9 @@ def build_app(rt: NodeRuntime) -> FastAPI:
 async def serve(cfg: NodeConfig) -> None:
     rt = NodeRuntime(cfg)
     await rt.transport.start()
-    server = uvicorn.Server(uvicorn.Config(build_app(rt), host=cfg.listen_host, port=cfg.control_port,
-                                           log_level="warning", loop="asyncio"))
+    server = uvicorn.Server(
+        uvicorn.Config(build_app(rt), host=cfg.listen_host, port=cfg.control_port, log_level="warning", loop="asyncio")
+    )
     await server.serve()
     await rt.transport.stop()
 

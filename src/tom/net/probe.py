@@ -3,6 +3,7 @@
 On each node:  python -m tom.net.probe measure --config /etc/tom/node.yaml --count 50 --out row.json
 Merge rows:    python -m tom.net.probe merge row-*.json --out docs/resultados/latency-matrix.json
 One-way latency is estimated as p50(RTT) / 2."""
+
 from __future__ import annotations
 
 import argparse

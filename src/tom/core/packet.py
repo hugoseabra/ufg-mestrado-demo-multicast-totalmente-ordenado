@@ -1,4 +1,5 @@
 """Wire packet. Messages are totally ordered by (ts, sender) (§5.2, p. 262-263)."""
+
 from __future__ import annotations
 
 import json

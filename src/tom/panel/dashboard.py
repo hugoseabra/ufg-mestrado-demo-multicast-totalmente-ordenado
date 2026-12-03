@@ -4,6 +4,7 @@ order (output) and balance; verdict in the footer.
 
 python -m tom.panel.dashboard live --inventory infra/ansible/inventory.yml [--record]
 python -m tom.panel.dashboard replay docs/resultados/<id>/<run>/events.jsonl [--record]"""
+
 from __future__ import annotations
 
 import argparse
@@ -27,37 +28,56 @@ def _k(key, compact: bool) -> str:
 
 def _verdict(states: dict[int, dict]) -> str:
     alive = [s for s in states.values() if not s.get("stopped")]
-    same = len({tuple(map(tuple, s.get("log", []))) for s in alive}) <= 1 and \
-        len({s.get("balance") for s in alive}) <= 1
+    same = (
+        len({tuple(map(tuple, s.get("log", []))) for s in alive}) <= 1 and len({s.get("balance") for s in alive}) <= 1
+    )
     return L.CONVERGED if same else L.DIVERGED
 
 
 def states_from_result(result: RunResult) -> dict[int, dict]:
-    return {n: {"node": n, "clock": max((e.clock for e in r.events), default=0),
-                "arrivals": [list(k) for k in r.arrivals], "log": [list(k) for k in r.log], "queue": [],
-                "held": 0, "balance": None if r.balance is None else str(r.balance), "stopped": r.stopped}
-            for n, r in result.nodes.items()}
+    return {
+        n: {
+            "node": n,
+            "clock": max((e.clock for e in r.events), default=0),
+            "arrivals": [list(k) for k in r.arrivals],
+            "log": [list(k) for k in r.log],
+            "queue": [],
+            "held": 0,
+            "balance": None if r.balance is None else str(r.balance),
+            "stopped": r.stopped,
+        }
+        for n, r in result.nodes.items()
+    }
 
 
 def render(states: dict[int, dict], verdict: str | None, compact: bool, title: str | None = None):
     sep = " " if compact else "\n"
-    table = Table(show_header=True, header_style="bold", box=None if compact else None,
-                  pad_edge=False, padding=(0, 1), expand=False)
+    table = Table(show_header=True, header_style="bold", box=None, pad_edge=False, padding=(0, 1), expand=False)
     table.add_column("", style="dim", no_wrap=True)
     nodes = sorted(states)
     for n in nodes:
-        s = states[n]
+        states[n]
         name = L.NODE_NAMES.get(n, str(n))
         head = f"{name}" if compact else f"{name}\n{L.region_of(n)}"
         table.add_column(head, justify="left", overflow="fold", max_width=22 if compact else 28)
+
     def row(label, fn):
         table.add_row(label, *[fn(states[n]) for n in nodes])
 
     row(L.CLOCK, lambda s: str(s.get("clock", "")))
     row(L.ARRIVALS, lambda s: sep.join(_k(k, compact) for k in s.get("arrivals", [])) or "—")
-    row(L.QUEUE, lambda s: "\n".join(
-        f"{_k(q['key'], compact)} {L.MISSING} {','.join(map(str, q['missing_acks']))}" if q.get("missing_acks")
-        else _k(q["key"], compact) for q in s.get("queue", [])) or "—")
+    row(
+        L.QUEUE,
+        lambda s: (
+            "\n".join(
+                f"{_k(q['key'], compact)} {L.MISSING} {','.join(map(str, q['missing_acks']))}"
+                if q.get("missing_acks")
+                else _k(q["key"], compact)
+                for q in s.get("queue", [])
+            )
+            or "—"
+        ),
+    )
     row(L.HELD, lambda s: str(s.get("held", 0)))
     row(L.DELIVERED, lambda s: sep.join(_k(k, compact) for k in s.get("log", [])) or "—")
     if any(states[n].get("balance") is not None for n in nodes):
@@ -84,15 +104,16 @@ def replay_states(events_path: str | Path):
     for line in Path(events_path).read_text().splitlines():
         e = json.loads(line)
         n = e["node"]
-        s = states.setdefault(n, {"node": n, "clock": 0, "arrivals": [], "log": [], "queue": [], "held": 0,
-                                  "balance": None})
+        s = states.setdefault(
+            n, {"node": n, "clock": 0, "arrivals": [], "log": [], "queue": [], "held": 0, "balance": None}
+        )
         q = queues.setdefault(n, {})
         s["clock"] = e["clock"]
         key = tuple(e["key"]) if e.get("key") else None
-        if e["packet_kind"] == "MSG":
-            if e["kind"] == "RECV" or (e["kind"] == "SEND" and e["node"] == key[1]):
-                if list(key) not in s["arrivals"]:
-                    s["arrivals"].append(list(key))
+        if e["packet_kind"] == "MSG" and key is not None:
+            arrived = e["kind"] == "RECV" or (e["kind"] == "SEND" and e["node"] == key[1])
+            if arrived and list(key) not in s["arrivals"]:
+                s["arrivals"].append(list(key))
             if e["kind"] == "QUEUED":
                 q[key] = set()
             if e["kind"] == "DELIVERED":

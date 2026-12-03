@@ -36,7 +36,8 @@ def test_good_run_has_no_violations():
 
 def test_total_order_violation():
     r = run(node(1, [(1, 1), (1, 2)], events=[SENT[0]]), node(2, [(1, 2), (1, 1)], events=[SENT[1]]))
-    assert inv.total_order(r) and inv.ts_order(r)
+    assert inv.total_order(r)
+    assert inv.ts_order(r)
 
 
 def test_validity_violation():
@@ -47,7 +48,8 @@ def test_validity_violation():
 def test_integrity_duplicate_and_unsent():
     r = run(node(1, [(1, 1), (1, 1), (1, 2)], events=[SENT[0]]), node(2, [(1, 2), (9, 9)], events=[SENT[1]]))
     v = inv.integrity(r)
-    assert any("twice" in s for s in v) and any("never sent" in s for s in v)
+    assert any("twice" in s for s in v)
+    assert any("never sent" in s for s in v)
 
 
 def test_fifo_per_sender_violation():
@@ -65,7 +67,8 @@ def test_convergence_violation():
 def test_prefix_consistency():
     ok = run(node(1, [(1, 1), (1, 2)]), node(2, [(1, 1)]))
     bad = run(node(1, [(1, 1), (1, 2)]), node(2, [(1, 2)]))
-    assert inv.prefix_consistency(ok) == [] and inv.prefix_consistency(bad)
+    assert inv.prefix_consistency(ok) == []
+    assert inv.prefix_consistency(bad)
 
 
 def test_metrics():
@@ -73,5 +76,6 @@ def test_metrics():
     b = run(node(1, [(1, 1)], "1"), node(2, [(1, 1)], "2"))
     assert divergence([a, b]) == 0.5
     r = run(node(1, [], arrivals=[(1, 1), (1, 2)]), node(2, [], arrivals=[(1, 2), (1, 1)]), packets=24, multicasts=2)
-    assert arrivals_differ(r) and not arrivals_differ(good())
+    assert arrivals_differ(r)
+    assert not arrivals_differ(good())
     assert packets_per_multicast(r) == 12

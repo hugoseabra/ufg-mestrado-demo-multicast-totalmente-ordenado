@@ -4,6 +4,7 @@ each send to each receive, Lamport clock annotated on each event (PRD §9).
 Events are placed by each node's wall clock. Between machines the sync error can be
 as large as the 1 ms intra-region latency, so a receive could look earlier than its
 send; drawing rule: a receive is never drawn before its send (moved to send + EPS)."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -46,10 +47,7 @@ def draw_spacetime(result: RunResult, path: Path, title: str) -> None:
     points, arrows = layout(result)
     nodes = sorted(result.nodes)
     row = {n: i for i, n in enumerate(reversed(nodes))}
-    if points:
-        t0 = min(p[0] for p in points)
-    else:
-        t0 = 0.0
+    t0 = min(p[0] for p in points) if points else 0.0
     ms = lambda x: (x - t0) * 1000.0  # noqa: E731
     small = len(points) <= 150
     fig, ax = plt.subplots(figsize=(14, 1.0 + 0.8 * len(nodes)))
@@ -59,10 +57,17 @@ def draw_spacetime(result: RunResult, path: Path, title: str) -> None:
         ax.text(-span * 0.01, row[n], f"P{n} {NAMES.get(n, '')}", ha="right", va="center", fontsize=9)
     colors = {"MSG": "#1f6feb", "ACK": "#9aa4b2", "ENTER": "#8250df", "RELEASE": "#bf8700"}
     for (sx, sn), (dx, dn), kind in arrows:
-        ax.annotate("", xy=(ms(dx), row[dn]), xytext=(ms(sx), row[sn]),
-                    arrowprops={"arrowstyle": "->", "color": colors.get(kind, "#666"),
-                                "lw": 1.2 if kind in ("MSG", "ENTER") else 0.6,
-                                "alpha": 0.9 if small else 0.35})
+        ax.annotate(
+            "",
+            xy=(ms(dx), row[dn]),
+            xytext=(ms(sx), row[sn]),
+            arrowprops={
+                "arrowstyle": "->",
+                "color": colors.get(kind, "#666"),
+                "lw": 1.2 if kind in ("MSG", "ENTER") else 0.6,
+                "alpha": 0.9 if small else 0.35,
+            },
+        )
     labels: dict[tuple[float, int], list[str]] = {}
     for x, n, e in points:
         marker = {"DELIVERED": "s", "CS_ENTER": "^", "CS_EXIT": "v"}.get(e.kind, "o")

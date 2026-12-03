@@ -48,7 +48,8 @@ def test_delivery_does_not_tick():
     (m,) = nodes[1].multicast({}).send
     out = nodes[2].receive(m)
     clock_after_ack = nodes[2].clock
-    assert out.deliver and nodes[2].clock == clock_after_ack
+    assert out.deliver
+    assert nodes[2].clock == clock_after_ack
     delivered = [e for e in out.events if e.kind == "DELIVERED"]
     assert delivered[0].clock == clock_after_ack
 
@@ -58,7 +59,8 @@ def test_all_replicas_same_order_concurrent():
     outs = [(i, nodes[i].multicast({"n": i})) for i in (1, 2, 3, 4)]
     flood(nodes, outs)
     logs = [n.log for n in nodes.values()]
-    assert all(log == logs[0] for log in logs) and len(logs[0]) == 4
+    assert all(log == logs[0] for log in logs)
+    assert len(logs[0]) == 4
     assert logs[0] == sorted(logs[0])
 
 
@@ -67,7 +69,8 @@ def test_naive_delivers_on_receive_no_ack():
     (m,) = nodes[1].multicast({}).send
     assert nodes[1].log == [m.key]
     out = nodes[2].receive(m)
-    assert [p.key for p in out.deliver] == [m.key] and out.send == []
+    assert [p.key for p in out.deliver] == [m.key]
+    assert out.send == []
 
 
 def test_arrivals_record_only_msgs():
@@ -86,7 +89,8 @@ def test_duplicate_packet_not_delivered_twice():
     first = nodes[2].receive(m)
     second = nodes[2].receive(m)
     kinds = [e.kind for e in first.events + second.events]
-    assert kinds.count("DELIVERED") == 1 and kinds.count("DROPPED") == 1
+    assert kinds.count("DELIVERED") == 1
+    assert kinds.count("DROPPED") == 1
     assert nodes[2].log == [m.key]
 
 
@@ -95,7 +99,8 @@ def test_fifo_held_event():
     (a,) = nodes[1].multicast({}).send
     (b,) = nodes[1].multicast({}).send
     out = nodes[2].receive(b)
-    assert [e.kind for e in out.events] == ["FIFO_HELD"] and out.deliver == []
+    assert [e.kind for e in out.events] == ["FIFO_HELD"]
+    assert out.deliver == []
     out = nodes[2].receive(a)
     assert [p.key for p in out.deliver] == [a.key, b.key]
 
@@ -104,6 +109,9 @@ def test_reset_restores_initial_state():
     nodes = make(initial_clock=3)
     nodes[1].multicast({})
     nodes[1].reset()
-    assert nodes[1].clock == 3 and nodes[1].log == [] and len(nodes[1].queue) == 0
+    assert nodes[1].clock == 3
+    assert nodes[1].log == []
+    assert len(nodes[1].queue) == 0
     (m,) = nodes[1].multicast({}).send
-    assert m.seq == 0 and m.ts == 4
+    assert m.seq == 0
+    assert m.ts == 4

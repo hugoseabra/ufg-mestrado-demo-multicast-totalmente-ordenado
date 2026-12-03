@@ -1,4 +1,5 @@
 """Scenario YAML format (PRD §7, "Formato de um cenário")."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -65,8 +66,9 @@ def _burst(spec: dict, members: list[int]) -> list[Op]:
     out = []
     for i in range(spec["count"]):
         for n in nodes:
-            out.append(Op(spec.get("start_ms", 0) + i * spec.get("interval_ms", 0.0), n,
-                          _payload(ops[(i + n) % len(ops)])))
+            out.append(
+                Op(spec.get("start_ms", 0) + i * spec.get("interval_ms", 0.0), n, _payload(ops[(i + n) % len(ops)]))
+            )
     return out
 
 
