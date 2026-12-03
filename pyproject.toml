@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tom"
+version = "0.1.0"
+description = "Totally ordered multicast with Lamport clocks (Distributed Systems, 4th ed., §5.2)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+panel = ["rich>=13.7", "matplotlib>=3.8"]
+dev = ["pytest>=8.0", "rich>=13.7", "matplotlib>=3.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running property tests"]
