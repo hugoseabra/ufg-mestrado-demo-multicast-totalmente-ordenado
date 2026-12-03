@@ -56,3 +56,17 @@ def test_reset_clears_state(fleet):
     assert r.status_code == 200
     s = httpx.get(fleet.url(1, "/state")).json()
     assert s["clock"] == 5 and s["log"] == [] and s["queue"] == [] and s["mode"] == "naive"
+
+
+def test_halt_stops_participation(fleet):
+    for i in fleet.members:
+        fleet.start(i)
+    assert httpx.post(fleet.url(4, "/halt")).status_code == 200
+    schedule(fleet, 1, time.time() + 0.3, {"op": "deposit", "amount": "100.00"})
+    time.sleep(1.5)
+    states = {i: httpx.get(fleet.url(i, "/state")).json() for i in fleet.members}
+    assert states[4]["halted"] and states[4]["arrivals"] == []
+    assert all(states[i]["log"] == [] for i in (1, 2, 3))  # tom blocks without node 4's ACK
+    assert schedule(fleet, 4, time.time() + 1, {"op": "deposit", "amount": "1"}).status_code == 409
+    httpx.post(fleet.url(4, "/reset"), json={})
+    assert httpx.get(fleet.url(4, "/state")).json()["halted"] is False

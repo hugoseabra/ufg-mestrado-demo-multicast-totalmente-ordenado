@@ -50,6 +50,16 @@ def _shaper_for(sc: Scenario, injection: bool, fallback_seed: int | None = None)
             "overrides": {f"{a}->{b}": ms for (a, b), ms in net.overrides.items()}}
 
 
+def http_halt_hook(inventory: dict[int, str]) -> Callable[[int, str], None]:
+    """X5 on EC2: crash-stop a node through its control API (POST /halt)."""
+    def hook(node: int, action: str) -> None:
+        if action != "stop":
+            raise RemoteError(f"unsupported failure action {action!r}")
+        httpx.post(_base(inventory[node]) + "/halt", timeout=5.0).raise_for_status()
+
+    return hook
+
+
 def run_remote(sc: Scenario, mode: str, inventory: dict[int, str], implicit_ack: bool = False,
                injection: bool | None = None, lead_s: float = 2.0, idle_s: float = 5.0, cap_s: float = 120.0,
                failure_hook: Callable[[int, str], None] | None = None) -> RunResult:
@@ -129,7 +139,7 @@ def run_remote(sc: Scenario, mode: str, inventory: dict[int, str], implicit_ack:
             )
     result = RunResult(nodes=nodes, packets=packets, mode=mode, multicasts=len(sc.workload),
                        meta={"scenario": sc.id, "implicit_ack": implicit_ack, "injection": injection,
-                             "target": "aws"})
+                             "target": "aws", "t0": t0})
     return result
 
 

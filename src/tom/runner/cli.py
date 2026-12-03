@@ -36,10 +36,10 @@ def demo(args) -> int:
 
                 r = run_sim(sc, mode, implicit_ack=implicit)
             else:
-                from tom.runner.aws_target import load_inventory, run_naive_with_disorder, run_remote
+                from tom.runner.aws_target import http_halt_hook, load_inventory, run_naive_with_disorder, run_remote
 
                 inv = load_inventory(args.inventory)
-                kw = {"implicit_ack": implicit, "failure_hook": ansible_failure_hook(args.inventory)}
+                kw = {"implicit_ack": implicit, "failure_hook": http_halt_hook(inv)}
                 r = run_naive_with_disorder(sc, inv, **kw) if mode == "naive" else run_remote(sc, mode, inv, **kw)
             run_dir = write_run(r, sc, Path(args.out))
             print(summary_text(r, sc))

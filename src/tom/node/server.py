@@ -52,6 +52,7 @@ class NodeRuntime:
         self.transport = TcpTransport(cfg, self.on_packet, make_shaper(cfg.shaper))
         self._timers: list[asyncio.TimerHandle] = []
         self._pending_ops: list[float] = []
+        self.halted = False
         self._build()
 
     def _build(self) -> None:
@@ -73,12 +74,16 @@ class NodeRuntime:
         return any(now <= t <= now + 0.001 for t in self._pending_ops)
 
     def on_packet(self, p: Packet) -> None:
+        if self.halted:  # crash-stop: a halted node neither processes nor answers (X5)
+            return
         if self.mutex is not None:
             self._apply(self.mutex.receive(p))
         else:
             self._apply(self.mw.receive(p, will_multicast=self._will_multicast()))
 
     def _apply(self, out: Output) -> None:
+        if self.halted:
+            return
         self.events += [e.to_dict() for e in out.events]
         for p in out.deliver:
             self.account.apply(p)
@@ -100,6 +105,8 @@ class NodeRuntime:
 
     def schedule(self, at_wall: float, payload: dict) -> None:
         now = time.time()
+        if self.halted:
+            raise HTTPException(409, "node is halted")
         if at_wall < now + MIN_LEAD_S:
             raise HTTPException(409, f"at_wall is {now - at_wall:.3f} s in the past (or too close); refusing to fire late")
         self._pending_ops.append(at_wall)
@@ -111,6 +118,7 @@ class NodeRuntime:
             t.cancel()
         self._timers.clear()
         self._pending_ops.clear()
+        self.halted = False
         for name in ("mode", "fifo", "implicit_ack", "initial_clock", "app"):
             v = getattr(body, name)
             if v is not None:
@@ -120,6 +128,13 @@ class NodeRuntime:
         self.transport.set_shaper(make_shaper(self.cfg.shaper))
         self._build()
 
+    def halt(self) -> None:
+        for t in self._timers:
+            t.cancel()
+        self._timers.clear()
+        self._pending_ops.clear()
+        self.halted = True
+
     def state(self) -> dict:
         c = self.cfg
         if self.mutex is not None:
@@ -128,7 +143,7 @@ class NodeRuntime:
                     "clock": m.clock, "balance": None, "queue": [list(k) + [kind] for k, kind in m.queue],
                     "log": [list(k) for k in m.entries], "log_hash": log_hash(m.entries), "arrivals": [],
                     "in_cs": m.in_cs, "fifo_held": 0, "held": 0, "max_queue": m.max_queue,
-                    "packets": self.transport.packets_sent - self.packets_at_reset}
+                    "packets": self.transport.packets_sent - self.packets_at_reset, "halted": self.halted}
         mw = self.mw
         return {"node": c.node_id, "region": c.region, "zone": c.zone, "mode": c.mode, "app": c.app,
                 "clock": mw.clock, "balance": str(self.account.balance), "queue": mw.queue.snapshot(),
@@ -136,7 +151,8 @@ class NodeRuntime:
                 "arrivals": [list(k) for k in mw.arrivals], "fifo_held": mw.fifo_held,
                 "held": mw.fifo.held_count(), "max_queue": mw.max_queue,
                 "packets": self.transport.packets_sent - self.packets_at_reset,
-                "fifo": c.fifo, "implicit_ack": c.implicit_ack, "shaper": c.shaper.to_dict()}
+                "fifo": c.fifo, "implicit_ack": c.implicit_ack, "shaper": c.shaper.to_dict(),
+                "halted": self.halted}
 
 
 def build_app(rt: NodeRuntime) -> FastAPI:
@@ -163,6 +179,11 @@ def build_app(rt: NodeRuntime) -> FastAPI:
     async def reset(body: ResetBody):
         rt.reset(body)
         return rt.state()
+
+    @app.post("/halt")
+    async def halt():
+        rt.halt()
+        return {"halted": True}
 
     @app.post("/mutex/request", status_code=202)
     async def mutex_request():

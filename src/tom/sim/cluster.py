@@ -31,10 +31,19 @@ class SimCluster:
         self.stopped_at: dict[int, float] = {}
         self.multicasts = 0
         self._op_times: dict[int, list[float]] = {m: [] for m in self.members}
+
         wall = lambda: self.net.now_ms / 1000.0  # noqa: E731
+
         self.nodes = {
-            m: Middleware(m, self.members, mode, fifo=fifo, initial_clock=initial_clocks.get(m, 0),
-                          implicit_ack=implicit_ack, wall=wall)
+            m: Middleware(
+                m,
+                self.members,
+                mode,
+                fifo=fifo,
+                initial_clock=initial_clocks.get(m, 0),
+                implicit_ack=implicit_ack,
+                wall=wall,
+            )
             for m in self.members
         }
         self.accounts = {m: Account(initial_balance) for m in self.members}

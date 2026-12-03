@@ -180,7 +180,7 @@ def check_expect(sc, mode: str, r: RunResult) -> list[str]:
             if first[: len(sender_order)] != list(sender_order):
                 out.append(f"node {n}: first arrivals by sender {first}, expected {sender_order}")
     if exp.pop("blocked_after_failure", False):
-        t_fail = min(f.at_ms for f in sc.failures) / 1000.0
+        t_fail = r.meta.get("t0", 0.0) + min(f.at_ms for f in sc.failures) / 1000.0
         late = {e.key for n in r.nodes.values() for e in n.events
                 if e.kind == "SEND" and e.packet_kind == "MSG" and e.wall >= t_fail}
         for n in r.nodes.values():
