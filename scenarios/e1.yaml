@@ -1,0 +1,15 @@
+id: e1
+title: Implicit ACK — the I2 burst with implicit_ack off, then on
+book: "§5.2, exercise on p. 264; slide 13"
+topology: intra
+modes: [tom]
+implicit_ack: [false, true]
+network: {seed: 1, jitter_ms: 0.5}
+burst:
+  count: 50
+  interval_ms: 0.1
+  ops:
+    - {type: deposit, amount: "10.00"}
+    - {type: interest, percent: "1"}
+expect:
+  tom: {converge: true}

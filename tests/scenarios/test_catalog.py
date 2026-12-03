@@ -53,3 +53,24 @@ def test_x4_slower_than_baseline():
         k_slow = max(latency_ms(slow, k, n) for k in slow.nodes[n].log)
         k_fast = max(latency_ms(fast, k, n) for k in fast.nodes[n].log)
         assert k_slow > k_fast + 100
+
+
+def test_e1_same_order_fewer_packets():
+    sc = load_scenario(ROOT / "e1.yaml")
+    off = run_sim(sc, "tom", implicit_ack=False)
+    on = run_sim(sc, "tom", implicit_ack=True)
+    assert inv.check_tom(on) == [] and inv.check_tom(off) == []
+    assert on.packets < off.packets
+    # Skipping ACKs ticks clocks less, so (ts, id) — and the order between concurrent
+    # operations — may differ from the explicit-ACK run. Same operations, total order in each run.
+    assert sorted(op_sequence(on)) == sorted(op_sequence(off))
+    assert all(n.log == on.nodes[1].log for n in on.nodes.values())
+
+
+def op_sequence(r):
+    """Delivered operations named by (sender, n-th multicast of that sender)."""
+    sent = {}
+    for n in r.nodes.values():
+        mine = [e.key for e in n.events if e.kind == "SEND" and e.packet_kind == "MSG"]
+        sent.update({k: (n.node, i) for i, k in enumerate(mine)})
+    return [sent[k] for k in r.nodes[1].log]

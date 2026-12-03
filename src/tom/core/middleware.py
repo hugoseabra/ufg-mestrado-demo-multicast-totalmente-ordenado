@@ -45,6 +45,7 @@ class Middleware:
         self.initial_clock = initial_clock
         self.implicit_ack = implicit_ack
         self.wall = wall
+        self._skip_ack = False
         self.reset()
 
     # -- state -------------------------------------------------------------
@@ -58,6 +59,8 @@ class Middleware:
         self.log: list[MsgKey] = []
         self.max_queue = 0
         self.fifo_held = 0
+        # Highest timestamp received from each peer (implicit ACK, exercise on p. 264).
+        self.max_ts_from: dict[int, int] = {}
 
     @property
     def clock(self) -> int:
@@ -81,6 +84,9 @@ class Middleware:
 
     # -- network side ------------------------------------------------------------
     def receive(self, p: Packet, will_multicast: bool = False) -> Output:
+        # will_multicast: with implicit_ack, the node is about to multicast; that message
+        # (higher ts) will acknowledge everything queued so far, so no explicit ACK is sent.
+        self._skip_ack = self.implicit_ack and will_multicast
         out = Output.empty()
         released, held = self.fifo.accept(p)
         if held:
@@ -97,6 +103,7 @@ class Middleware:
     def _on_packet(self, q: Packet, out: Output) -> None:
         self._clock.tick_receive(q.ts)  # p. 260: C <- max(C, ts) + 1
         out.events.append(self._event("RECV", q.key, q.kind, peer=q.sender, ref=q.ref))
+        self.max_ts_from[q.sender] = max(self.max_ts_from.get(q.sender, 0), q.ts)
         if q.kind == "MSG":
             self.arrivals.append(q.key)
             if self.mode == "naive":
@@ -104,6 +111,8 @@ class Middleware:
                 return
             self._enqueue(q, out)
             self.queue.ack(q.key, by=self.node_id)  # our own acknowledgement counts locally
+            if self._skip_ack:
+                return
             ack_ts = self._clock.tick_send()
             ack = Packet(sender=self.node_id, seq=self.fifo.next_out_seq(), ts=ack_ts, kind="ACK", ref=q.key)
             out.send.append(ack)
@@ -124,5 +133,13 @@ class Middleware:
 
     def _deliver_ready(self, out: Output) -> None:
         """p. 263: deliver the head once it has been acknowledged by every other process."""
-        while (head := self.queue.head()) is not None and not self.queue.missing_acks(head):
+        while (head := self.queue.head()) is not None and not self._missing(head):
             self._deliver(self.queue.pop_head(), out)
+
+    def _missing(self, head: Packet) -> list[int]:
+        missing = self.queue.missing_acks(head)
+        if self.implicit_ack:
+            # Slide 13: any message from Pk with a larger timestamp counts as Pk's ACK,
+            # because FIFO guarantees nothing older from Pk is still in transit.
+            missing = [k for k in missing if self.max_ts_from.get(k, -1) <= head.ts]
+        return missing
