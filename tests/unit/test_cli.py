@@ -17,3 +17,12 @@ def test_demo_sim_writes_both_modes(tmp_path, capsys):
 def test_demo_unknown_scenario(tmp_path):
     assert main(["demo", "zz", "--target", "sim", "--out", str(tmp_path),
                  "--scenarios", str(ROOT / "scenarios")]) == 2
+
+
+def test_defaults_are_relative_to_working_directory(tmp_path, monkeypatch):
+    import shutil
+
+    shutil.copytree(ROOT / "scenarios", tmp_path / "scenarios")
+    monkeypatch.chdir(tmp_path)
+    assert main(["demo", "i3", "--target", "sim"]) == 0
+    assert any((tmp_path / "docs" / "resultados" / "i3").iterdir())

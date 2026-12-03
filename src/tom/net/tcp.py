@@ -23,6 +23,7 @@ class TcpTransport:
         self.packets_sent = 0
         self._queues: dict[int, asyncio.Queue[str]] = {}
         self._tasks: list[asyncio.Task] = []
+        self._delayed: set[asyncio.TimerHandle] = set()
         self._server: asyncio.base_events.Server | None = None
 
     async def start(self) -> None:
@@ -60,9 +61,26 @@ class TcpTransport:
         q = self._queues[peer]
         delay = self.shaper.delay(self.cfg.node_id, peer) if self.shaper else 0.0
         if delay > 0:
-            asyncio.get_running_loop().call_later(delay / 1000.0, q.put_nowait, line)
+            handle = None
+
+            def release() -> None:
+                self._delayed.discard(handle)
+                q.put_nowait(line)
+
+            handle = asyncio.get_running_loop().call_later(delay / 1000.0, release)
+            self._delayed.add(handle)
         else:
             q.put_nowait(line)
+
+    def clear(self) -> None:
+        """Drops every line not yet written (queued or held by the shaper). Called on reset so a
+        packet from the previous run never reaches a node whose FIFO counters restarted."""
+        for h in self._delayed:
+            h.cancel()
+        self._delayed.clear()
+        for q in self._queues.values():
+            while not q.empty():
+                q.get_nowait()
 
     def send_all(self, p: Packet) -> None:
         for peer in self.cfg.peers:

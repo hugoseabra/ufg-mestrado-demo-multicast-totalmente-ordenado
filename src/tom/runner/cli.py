@@ -3,23 +3,11 @@ from __future__ import annotations
 
 import argparse
 import logging
-import subprocess
 import sys
 from pathlib import Path
 
-from tom.report.spacetime import NAMES
 from tom.report.summary import summary_text, write_run
 from tom.runner.scenario import load_scenario
-
-ROOT = Path(__file__).resolve().parents[3]
-
-
-def ansible_failure_hook(inventory_path: str):
-    def hook(node: int, action: str) -> None:
-        subprocess.run(["ansible-playbook", "-i", inventory_path, str(ROOT / "infra/ansible/failure.yml"),
-                        "-e", f"node={NAMES[node]}", "-e", f"action={action}"], check=True)
-
-    return hook
 
 
 def demo(args) -> int:
@@ -62,9 +50,10 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("demo", help="run one scenario in naive and tom modes")
     d.add_argument("id")
     d.add_argument("--target", choices=["sim", "aws"], default="sim")
-    d.add_argument("--inventory", default=str(ROOT / "infra/ansible/inventory.yml"))
-    d.add_argument("--out", default=str(ROOT / "docs/resultados"))
-    d.add_argument("--scenarios", default=str(ROOT / "scenarios"))
+    # Relative to the working directory (the repo root), so an installed package works on va-a.
+    d.add_argument("--inventory", default="infra/ansible/inventory.yml")
+    d.add_argument("--out", default="docs/resultados")
+    d.add_argument("--scenarios", default="scenarios")
     d.add_argument("--panel", action="store_true")
     d.add_argument("--record", action="store_true", help="recording mode: compact columns for full-screen video")
     args = ap.parse_args(argv)

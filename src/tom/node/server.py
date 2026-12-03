@@ -118,6 +118,7 @@ class NodeRuntime:
             t.cancel()
         self._timers.clear()
         self._pending_ops.clear()
+        self.transport.clear()
         self.halted = False
         for name in ("mode", "fifo", "implicit_ack", "initial_clock", "app"):
             v = getattr(body, name)

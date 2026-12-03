@@ -3,6 +3,8 @@
 ACKs are stored by message key even if the message itself has not arrived
 yet: with different link latencies an ACK can overtake the message it
 acknowledges (slide 14)."""
+from __future__ import annotations
+
 import heapq
 from typing import Callable
 

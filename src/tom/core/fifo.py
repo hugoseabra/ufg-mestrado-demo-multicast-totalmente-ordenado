@@ -2,6 +2,8 @@
 totally ordered multicast (§5.2, p. 263); this buffer enforces it on top of
 any transport by holding packets until all earlier ones from the same sender
 have arrived."""
+from __future__ import annotations
+
 from tom.core.packet import Packet
 
 
