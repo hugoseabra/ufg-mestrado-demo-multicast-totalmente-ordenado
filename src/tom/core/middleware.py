@@ -9,8 +9,6 @@ baseline of Fig. 5.9 (p. 262).
 mode="tom": hold-back queue ordered by (ts, sender) + ACK to every member;
 deliver the head once every other process has acknowledged it (p. 263).
 """
-from __future__ import annotations
-
 import time
 from typing import Callable, Literal
 

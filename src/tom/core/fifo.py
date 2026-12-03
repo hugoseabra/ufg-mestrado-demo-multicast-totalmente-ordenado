@@ -2,8 +2,6 @@
 totally ordered multicast (§5.2, p. 263); this buffer enforces it on top of
 any transport by holding packets until all earlier ones from the same sender
 have arrived."""
-from __future__ import annotations
-
 from tom.core.packet import Packet
 
 
@@ -32,24 +30,30 @@ class FifoBuffer:
         senders are dropped (([], False), last_dropped set)."""
         if p.sender not in self.peers:
             return self._drop(p)
+
         if not self.enabled:
             # FIFO off: no reordering, but a duplicate is still never released twice.
             if p.seq in self._seen[p.sender]:
                 return self._drop(p)
+
             self._seen[p.sender].add(p.seq)
             return [p], False
+
         expected = self.next_expected[p.sender]
         if p.seq < expected or p.seq in self.held[p.sender]:
             return self._drop(p)
+
         if p.seq > expected:
             self.held[p.sender][p.seq] = p
             return [], True
+
         released = [p]
         expected += 1
         held = self.held[p.sender]
         while expected in held:
             released.append(held.pop(expected))
             expected += 1
+
         self.next_expected[p.sender] = expected
         return released, False
 

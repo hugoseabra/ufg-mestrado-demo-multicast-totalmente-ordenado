@@ -1,0 +1,20 @@
+# Managed by Ansible. One replica per instance.
+node_id: {{ node_id }}
+region: {{ region }}
+zone: {{ zone }}
+protocol_port: {{ protocol_port }}
+control_port: {{ control_port }}
+listen_host: 0.0.0.0
+mode: tom
+fifo: true
+implicit_ack: false
+initial_clock: 0
+app: account
+peers:
+{% for h in groups['nodes'] | sort %}
+{% if h != inventory_hostname and (topology == 'inter' or hostvars[h].region == 'us-east-1') %}
+  {{ hostvars[h].node_id }}: "{{ hostvars[h].ansible_host }}"
+{% endif %}
+{% endfor %}
+shaper:
+  enabled: false

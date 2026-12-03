@@ -1,0 +1,18 @@
+---
+# ansible-playbook topology.yml -e topology=intra|inter
+- name: Rewrite peers and start/stop nodes for the chosen topology
+  hosts: nodes
+  become: true
+  vars:
+    node_active: "{{ topology == 'inter' or region == 'us-east-1' }}"
+  tasks:
+    - name: Node config
+      ansible.builtin.template:
+        src: roles/node/templates/node.yaml.j2
+        dest: /etc/tom/node.yaml
+        mode: "0644"
+    - name: Start or stop the node
+      ansible.builtin.systemd_service:
+        name: tom-node
+        enabled: "{{ node_active }}"
+        state: "{{ 'restarted' if node_active else 'stopped' }}"

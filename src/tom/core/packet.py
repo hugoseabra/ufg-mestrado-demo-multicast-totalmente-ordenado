@@ -1,5 +1,4 @@
 """Wire packet. Messages are totally ordered by (ts, sender) (§5.2, p. 262-263)."""
-from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
@@ -20,7 +19,7 @@ class Packet:
 
     @property
     def key(self) -> MsgKey:
-        return (self.ts, self.sender)
+        return self.ts, self.sender
 
     def to_json(self) -> str:
         return json.dumps(

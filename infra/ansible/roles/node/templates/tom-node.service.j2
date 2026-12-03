@@ -1,0 +1,14 @@
+[Unit]
+Description=Totally ordered multicast node {{ inventory_hostname }}
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Restart=always
+RestartSec=2
+ExecStartPre=-/usr/bin/docker rm -f tom-node
+ExecStart=/usr/bin/docker run --rm --name tom-node --network host -v /etc/tom:/etc/tom:ro {{ image }}
+ExecStop=/usr/bin/docker stop tom-node
+
+[Install]
+WantedBy=multi-user.target

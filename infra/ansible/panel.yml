@@ -1,0 +1,25 @@
+---
+- name: Runner and panel on va-a
+  hosts: runner
+  become: true
+  tasks:
+    - name: Python 3.12
+      ansible.builtin.dnf:
+        name: [python3.12, python3.12-pip]
+        state: present
+    - name: Virtualenv with tom[panel]
+      ansible.builtin.pip:
+        name: "{{ repo_dir }}[panel]"
+        virtualenv: /opt/tom-venv
+        virtualenv_command: python3.12 -m venv
+    - name: Inventory for the runner (control API addresses)
+      ansible.builtin.copy:
+        src: inventory.yml
+        dest: "{{ repo_dir }}/infra/ansible/inventory.yml"
+        mode: "0644"
+    - name: Results directory owned by ec2-user
+      ansible.builtin.file:
+        path: "{{ repo_dir }}/docs/resultados"
+        state: directory
+        owner: ec2-user
+        mode: "0755"

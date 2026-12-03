@@ -1,0 +1,8 @@
+---
+- name: Configure every replica
+  hosts: nodes
+  become: true
+  vars:
+    node_active: "{{ topology == 'inter' or region == 'us-east-1' }}"
+  roles:
+    - node

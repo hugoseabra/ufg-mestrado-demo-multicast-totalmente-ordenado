@@ -1,6 +1,4 @@
 """Observable events emitted by the middleware (used by reports and the panel)."""
-from __future__ import annotations
-
 from dataclasses import asdict, dataclass, field
 from typing import Literal
 

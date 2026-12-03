@@ -1,0 +1,30 @@
+---
+- name: Measure TCP RTT between every pair of nodes
+  hosts: nodes
+  become: true
+  tasks:
+    - name: Probe peers (50 connects each)
+      ansible.builtin.command:
+        cmd: >-
+          docker run --rm --network host -v /etc/tom:/etc/tom:ro -v /tmp:/out {{ image }}
+          python -m tom.net.probe measure --config /etc/tom/node.yaml --count 50 --out /out/row.json
+      changed_when: false
+    - name: Fetch the row
+      ansible.builtin.fetch:
+        src: /tmp/row.json
+        dest: "{{ playbook_dir }}/../../docs/resultados/latency-rows/row-{{ node_id }}.json"
+        flat: true
+
+- name: Merge rows into the latency matrix
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Merge
+      vars:
+        results_dir: "{{ playbook_dir }}/../../docs/resultados"
+      ansible.builtin.shell:
+        cmd: >-
+          python -m tom.net.probe merge {{ results_dir }}/latency-rows/row-*.json
+          --out {{ results_dir }}/latency-matrix.json
+      changed_when: true

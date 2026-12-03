@@ -1,0 +1,59 @@
+---
+- name: Install Docker and git
+  ansible.builtin.dnf:
+    name: [docker, git]
+    state: present
+
+- name: Enable and start Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Enable chrony (NTP) — nodes fire scheduled operations by wall clock
+  ansible.builtin.systemd_service:
+    name: chronyd
+    state: started
+    enabled: true
+
+- name: Clone the fixed tag of the public repository
+  ansible.builtin.git:
+    repo: "{{ repo_url }}"
+    dest: "{{ repo_dir }}"
+    version: "{{ repo_ref }}"
+    force: true
+  register: node_repo
+
+- name: Build the node image
+  ansible.builtin.command:
+    cmd: docker build -t {{ image }} {{ repo_dir }}
+  changed_when: node_repo.changed
+  when: node_repo.changed or (rebuild | default(false) | bool)
+  notify: Restart tom-node
+
+- name: Config directory
+  ansible.builtin.file:
+    path: /etc/tom
+    state: directory
+    mode: "0755"
+
+- name: Node config (id, region, zone, peers)
+  ansible.builtin.template:
+    src: node.yaml.j2
+    dest: /etc/tom/node.yaml
+    mode: "0644"
+  notify: Restart tom-node
+
+- name: Systemd unit
+  ansible.builtin.template:
+    src: tom-node.service.j2
+    dest: /etc/systemd/system/tom-node.service
+    mode: "0644"
+  notify: Restart tom-node
+
+- name: Run the node when it belongs to the topology
+  ansible.builtin.systemd_service:
+    name: tom-node
+    daemon_reload: true
+    enabled: "{{ node_active }}"
+    state: "{{ 'started' if node_active else 'stopped' }}"

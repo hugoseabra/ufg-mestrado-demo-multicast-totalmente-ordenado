@@ -1,0 +1,7 @@
+---
+- name: Restart tom-node
+  ansible.builtin.systemd_service:
+    name: tom-node
+    daemon_reload: true
+    state: restarted
+  when: node_active
