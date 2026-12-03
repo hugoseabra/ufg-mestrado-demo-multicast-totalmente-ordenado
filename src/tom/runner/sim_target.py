@@ -1,0 +1,39 @@
+"""Runs a scenario in the deterministic simulator."""
+from __future__ import annotations
+
+from tom.net.shaper import INTER_MS, INTRA_MS, LinkShaper
+from tom.runner.metrics import RunResult
+from tom.runner.scenario import NetSpec, Scenario
+from tom.sim.cluster import SimCluster
+
+
+def base_matrix(topology: str):
+    return INTER_MS if topology == "inter" else INTRA_MS
+
+
+def make_shaper(sc: Scenario, seed: int | None = None, overrides=None, matrix=None) -> LinkShaper:
+    net = sc.network or NetSpec()
+    return LinkShaper(
+        seed=net.seed if seed is None else seed,
+        base_ms=matrix or base_matrix(sc.topology),
+        jitter_ms=net.jitter_ms,
+        reorder=net.reorder,
+        overrides=net.overrides if overrides is None else overrides,
+    )
+
+
+def run_sim(sc: Scenario, mode: str, implicit_ack: bool = False, seed: int | None = None,
+            overrides=None, matrix=None) -> RunResult:
+    if sc.app == "mutex":
+        from tom.sim.mutex_cluster import run_mutex_sim
+
+        return run_mutex_sim(sc, mode, make_shaper(sc, seed, overrides, matrix))
+    cluster = SimCluster(sc.members, mode, sc.fifo, sc.initial_clocks, implicit_ack, sc.app,
+                         make_shaper(sc, seed, overrides, matrix))
+    for f in sc.failures:
+        cluster.stop(f.at_ms, f.node)
+    for op in sc.workload:
+        cluster.op(op.at_ms, op.node, op.payload)
+    result = cluster.run()
+    result.meta.update({"scenario": sc.id, "implicit_ack": implicit_ack})
+    return result

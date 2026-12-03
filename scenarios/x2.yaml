@@ -1,0 +1,13 @@
+id: x2
+title: The cost is the slowest path — neighbor waits for Oregon
+book: "§5.2, p. 263 (delivery needs every ACK)"
+topology: inter
+modes: [tom]
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
+expect:
+  tom:
+    latency_ms:
+      - {from: 1, at: 2, ms: 70, tol: 5}
+      - {from: 1, at: 1, ms: 70, tol: 5}
+      - {from: 1, at: 5, ms: 36, tol: 5}

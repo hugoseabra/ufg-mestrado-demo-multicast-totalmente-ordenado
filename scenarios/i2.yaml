@@ -1,0 +1,15 @@
+id: i2
+title: Burst — every replica emits 50 operations at the same time
+book: "§5.2, p. 262-264"
+topology: intra
+modes: [naive, tom]
+network: {seed: 1, jitter_ms: 0.5}
+burst:
+  count: 50
+  interval_ms: 0.1
+  ops:
+    - {type: deposit, amount: "10.00"}
+    - {type: interest, percent: "1"}
+expect:
+  naive: {converge: false, arrival_order_differs: true}
+  tom: {converge: true}

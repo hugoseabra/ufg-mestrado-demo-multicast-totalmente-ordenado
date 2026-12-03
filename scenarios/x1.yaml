@@ -1,0 +1,18 @@
+id: x1
+title: Fig. 5.9 across regions
+book: "§5.2, Fig. 5.9, p. 262"
+topology: inter          # nodes 1-4 in Virginia, 5-8 in Oregon
+modes: [naive, tom]
+fifo: true
+network: {seed: 42, reorder: false}
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
+  - {at_ms: 5, node: 5, op: {type: interest, percent: "1"}}
+expect:
+  tom: {converge: true}
+  naive:
+    converge: false
+    arrival_order_differs: true
+    balances:
+      virginia: "1111.00"   # nodes 1-4 apply the deposit first
+      oregon: "1110.00"     # nodes 5-8 apply the interest first

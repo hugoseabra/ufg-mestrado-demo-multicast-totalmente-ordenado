@@ -1,0 +1,15 @@
+id: x5
+title: An Oregon node stops mid-run
+book: "§5.2, p. 264 (assumes no process fails)"
+topology: inter
+modes: [tom]
+failures:
+  - {at_ms: 150, node: 6}
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
+  - {at_ms: 200, node: 1, op: {type: interest, percent: "1"}}
+  - {at_ms: 210, node: 5, op: {type: deposit, amount: "50.00"}}
+expect:
+  tom:
+    invariants: [prefix_consistency, integrity, ts_order]
+    blocked_after_failure: true
