@@ -1,0 +1,128 @@
+"""Totally ordered multicast middleware (Distributed Systems, 4th ed., §5.2, p. 262-264).
+
+Pure and synchronous: a call takes one input (an application multicast or a
+received packet) and returns the packets to send, the messages to deliver and
+the events observed. The same object runs in the simulator and on EC2.
+
+mode="naive": deliver on receipt (no ordering beyond FIFO) — the uncoordinated
+baseline of Fig. 5.9 (p. 262).
+mode="tom": hold-back queue ordered by (ts, sender) + ACK to every member;
+deliver the head once every other process has acknowledged it (p. 263).
+"""
+from __future__ import annotations
+
+import time
+from typing import Callable, Literal
+
+from tom.core.clock import LamportClock
+from tom.core.events import Event, Output
+from tom.core.fifo import FifoBuffer
+from tom.core.holdback import HoldBackQueue
+from tom.core.packet import MsgKey, Packet
+
+Mode = Literal["naive", "tom"]
+
+
+class Middleware:
+    def __init__(
+        self,
+        node_id: int,
+        members: list[int],
+        mode: Mode,
+        fifo: bool = True,
+        initial_clock: int = 0,
+        implicit_ack: bool = False,
+        wall: Callable[[], float] = time.time,
+    ) -> None:
+        if node_id not in members:
+            raise ValueError(f"node {node_id} is not a member of {members}")
+        if mode not in ("naive", "tom"):
+            raise ValueError(f"unknown mode {mode!r}")
+        self.node_id = node_id
+        self.members = sorted(members)
+        self.mode = mode
+        self.fifo_enabled = fifo
+        self.initial_clock = initial_clock
+        self.implicit_ack = implicit_ack
+        self.wall = wall
+        self.reset()
+
+    # -- state -------------------------------------------------------------
+    def reset(self) -> None:
+        self._clock = LamportClock(self.initial_clock)
+        peers = [m for m in self.members if m != self.node_id]
+        self.fifo = FifoBuffer(self.node_id, peers, enabled=self.fifo_enabled)
+        everyone = set(self.members)
+        self.queue = HoldBackQueue(lambda sender: everyone - {sender})
+        self.arrivals: list[MsgKey] = []
+        self.log: list[MsgKey] = []
+        self.max_queue = 0
+        self.fifo_held = 0
+
+    @property
+    def clock(self) -> int:
+        return self._clock.value
+
+    def _event(self, kind, key=None, packet_kind=None, peer=None, ref=None) -> Event:
+        return Event(kind, self.node_id, self.clock, key, packet_kind, self.wall(), peer, ref)
+
+    # -- application side ----------------------------------------------------
+    def multicast(self, payload: dict, kind: str = "MSG") -> Output:
+        ts = self._clock.tick_send()  # p. 263: timestamp with the current (incremented) clock
+        p = Packet(sender=self.node_id, seq=self.fifo.next_out_seq(), ts=ts, kind=kind, payload=payload)
+        out = Output([p], [], [self._event("SEND", p.key, kind)])
+        self.arrivals.append(p.key)  # the sender's own replica sees its message first
+        if self.mode == "naive":
+            self._deliver(p, out)
+        else:
+            self._enqueue(p, out)  # the sender also queues its own message (p. 263)
+            self._deliver_ready(out)
+        return out
+
+    # -- network side ------------------------------------------------------------
+    def receive(self, p: Packet, will_multicast: bool = False) -> Output:
+        out = Output.empty()
+        released, held = self.fifo.accept(p)
+        if held:
+            self.fifo_held += 1
+            out.events.append(self._event("FIFO_HELD", p.key, p.kind, peer=p.sender, ref=p.ref))
+        elif not released:
+            out.events.append(self._event("DROPPED", p.key, p.kind, peer=p.sender, ref=p.ref))
+        for q in released:
+            self._on_packet(q, out)
+        if self.mode == "tom":
+            self._deliver_ready(out)
+        return out
+
+    def _on_packet(self, q: Packet, out: Output) -> None:
+        self._clock.tick_receive(q.ts)  # p. 260: C <- max(C, ts) + 1
+        out.events.append(self._event("RECV", q.key, q.kind, peer=q.sender, ref=q.ref))
+        if q.kind == "MSG":
+            self.arrivals.append(q.key)
+            if self.mode == "naive":
+                self._deliver(q, out)
+                return
+            self._enqueue(q, out)
+            self.queue.ack(q.key, by=self.node_id)  # our own acknowledgement counts locally
+            ack_ts = self._clock.tick_send()
+            ack = Packet(sender=self.node_id, seq=self.fifo.next_out_seq(), ts=ack_ts, kind="ACK", ref=q.key)
+            out.send.append(ack)
+            out.events.append(self._event("SEND", ack.key, "ACK", ref=q.key))
+        elif q.kind == "ACK" and q.ref is not None:
+            self.queue.ack(q.ref, by=q.sender)
+
+    def _enqueue(self, p: Packet, out: Output) -> None:
+        self.queue.add(p)
+        self.max_queue = max(self.max_queue, len(self.queue))
+        out.events.append(self._event("QUEUED", p.key, p.kind))
+
+    def _deliver(self, p: Packet, out: Output) -> None:
+        # Delivery is not a clock event in the book's algorithm: the clock does not tick.
+        self.log.append(p.key)
+        out.deliver.append(p)
+        out.events.append(self._event("DELIVERED", p.key, p.kind))
+
+    def _deliver_ready(self, out: Output) -> None:
+        """p. 263: deliver the head once it has been acknowledged by every other process."""
+        while (head := self.queue.head()) is not None and not self.queue.missing_acks(head):
+            self._deliver(self.queue.pop_head(), out)
