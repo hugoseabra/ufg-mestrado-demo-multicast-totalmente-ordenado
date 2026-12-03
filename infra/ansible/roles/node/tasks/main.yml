@@ -16,6 +16,23 @@
     state: started
     enabled: true
 
+- name: Read clock synchronization status
+  ansible.builtin.command:
+    cmd: chronyc tracking
+  register: node_chrony
+  changed_when: false
+  retries: 6
+  delay: 10
+  until: "'Leap status     : Normal' in node_chrony.stdout"
+
+- name: Clock offset must stay under 5 ms (operations fire by wall clock)
+  vars:
+    node_offset_s: "{{ node_chrony.stdout | regex_search('System time\\s*:\\s*([0-9.]+)', '\\1') | first | float }}"
+  ansible.builtin.assert:
+    that: node_offset_s | float < 0.005
+    fail_msg: "clock offset {{ node_offset_s }} s is too large for simultaneous operations"
+    quiet: true
+
 - name: Clone the fixed tag of the public repository
   ansible.builtin.git:
     repo: "{{ repo_url }}"
