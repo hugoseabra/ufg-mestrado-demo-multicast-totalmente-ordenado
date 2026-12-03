@@ -21,6 +21,8 @@ MAX_DISORDER_TRIES = 5
 
 
 class RemoteError(RuntimeError):
+    """A node could not be reset, verified or scheduled; nothing was run."""
+
     pass
 
 
@@ -170,7 +172,7 @@ def run_remote(
     cap_s: float = 120.0,
     failure_hook: Callable[[int, str], None] | None = None,
 ) -> RunResult:
-    """reset + verify every node -> schedule each op at t0 + at_ms -> wait until idle -> collect."""
+    """Reset + verify every node -> schedule each op at t0 + at_ms -> wait until idle -> collect."""
     missing = [m for m in sc.members if m not in inventory]
     if missing:
         raise RemoteError(f"inventory lacks nodes {missing}")
@@ -186,8 +188,11 @@ def run_remote(
 
 
 def run_naive_with_disorder(sc: Scenario, inventory: dict[int, str], **kw) -> RunResult:
-    """Design §7: repeat naive until arrival orders differ (max 5 tries), else fall back to
-    injection with a fixed seed. I1 is exempt (it has no arrival_order_differs expectation)."""
+    """Runs naive so that its disorder is reproducible (design §7).
+
+    Repeats until arrival orders differ (max 5 tries), else falls back to link injection with
+    a fixed seed. Scenarios without an ``arrival_order_differs`` expectation (I1) run once.
+    """
     if not sc.expect.get("naive", {}).get("arrival_order_differs"):
         return run_remote(sc, "naive", inventory, **kw)
     for attempt in range(1, MAX_DISORDER_TRIES + 1):

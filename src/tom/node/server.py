@@ -1,6 +1,7 @@
 """Node process: middleware + application + TCP transport + HTTP control API (PRD RF-11).
 
-Run: python -m tom.node.server --config /etc/tom/node.yaml"""
+Run: python -m tom.node.server --config /etc/tom/node.yaml
+"""
 
 from __future__ import annotations
 
@@ -27,11 +28,15 @@ MIN_LEAD_S = 0.05
 
 
 class ScheduleBody(BaseModel):
+    """Body of ``POST /schedule``: an operation and the exact wall-clock time to fire it."""
+
     at_wall: float
     payload: dict
 
 
 class ResetBody(BaseModel):
+    """Body of ``POST /reset``: settings to change; omitted fields keep their value."""
+
     mode: str | None = None
     fifo: bool | None = None
     implicit_ack: bool | None = None
@@ -41,6 +46,7 @@ class ResetBody(BaseModel):
 
 
 def make_shaper(sc: ShaperConfig) -> LinkShaper | None:
+    """Builds the node's link shaper; on EC2 the real network is the base delay."""
     if not sc.enabled:
         return None
     # On EC2 the real network is the base; the shaper only adds injected delay.
@@ -48,6 +54,12 @@ def make_shaper(sc: ShaperConfig) -> LinkShaper | None:
 
 
 class NodeRuntime:
+    """State of one replica process: protocol, application, transport and timers.
+
+    Args:
+        cfg: Node configuration.
+    """
+
     def __init__(self, cfg: NodeConfig) -> None:
         self.cfg = cfg
         self.transport = TcpTransport(cfg, self.on_packet, make_shaper(cfg.shaper))
@@ -81,6 +93,7 @@ class NodeRuntime:
         return any(now <= t <= now + 0.001 for t in self._pending_ops)
 
     def on_packet(self, p: Packet) -> None:
+        """Feeds a packet from the network into the protocol (ignored while halted)."""
         if self.halted:  # crash-stop: a halted node neither processes nor answers (X5)
             return
         if self.mutex is not None:
@@ -105,6 +118,7 @@ class NodeRuntime:
             self._timers.append(loop.call_later(self.cfg.cs_ms / 1000.0, lambda: self._apply(mutex.release())))
 
     def fire(self, at_wall: float, payload: dict) -> None:
+        """Runs a scheduled operation: multicast for the account, request for the mutex."""
         if at_wall in self._pending_ops:
             self._pending_ops.remove(at_wall)
         if self.mutex is not None:
@@ -114,6 +128,12 @@ class NodeRuntime:
             self._apply(self.mw.multicast(payload))
 
     def schedule(self, at_wall: float, payload: dict) -> None:
+        """Schedules an operation for an exact wall-clock instant.
+
+        Raises:
+            HTTPException: 409 if the node is halted or the instant is in the past (or under 50 ms away),
+                instead of firing late in silence.
+        """
         now = time.time()
         if self.halted:
             raise HTTPException(409, "node is halted")
@@ -125,6 +145,7 @@ class NodeRuntime:
         self._timers.append(loop.call_later(at_wall - now, self.fire, at_wall, payload))
 
     def reset(self, body: ResetBody) -> None:
+        """Cancels timers, drops untransmitted packets, applies new settings and rebuilds the state."""
         for t in self._timers:
             t.cancel()
         self._timers.clear()
@@ -141,6 +162,7 @@ class NodeRuntime:
         self._build()
 
     def halt(self) -> None:
+        """Crash-stop (X5): the node stops processing and sending until the next reset."""
         for t in self._timers:
             t.cancel()
         self._timers.clear()
@@ -148,6 +170,7 @@ class NodeRuntime:
         self.halted = True
 
     def state(self) -> dict:
+        """Snapshot for the runner and the panel (clock, queue, logs, balance, counters)."""
         c = self.cfg
         if self.mutex is not None:
             m = self.mutex
@@ -196,6 +219,7 @@ class NodeRuntime:
 
 
 def build_app(rt: NodeRuntime) -> FastAPI:
+    """Creates the FastAPI control API of a node."""
     app = FastAPI(title=f"tom node {rt.cfg.node_id}")
 
     @app.get("/health")
@@ -236,6 +260,7 @@ def build_app(rt: NodeRuntime) -> FastAPI:
 
 
 async def serve(cfg: NodeConfig) -> None:
+    """Runs the transport and the control API on one asyncio loop."""
     rt = NodeRuntime(cfg)
     await rt.transport.start()
     server = uvicorn.Server(
@@ -246,6 +271,7 @@ async def serve(cfg: NodeConfig) -> None:
 
 
 def main() -> None:
+    """Command line entry point: ``python -m tom.node.server --config <path>``."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     args = ap.parse_args()

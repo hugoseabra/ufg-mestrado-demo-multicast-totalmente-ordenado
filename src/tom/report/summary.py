@@ -12,6 +12,7 @@ from tom.runner.metrics import RunResult, converged, delivery_latency_ms, packet
 
 
 def summary_text(result: RunResult, scenario) -> str:
+    """Human-readable summary of a run, in Portuguese, ending with the invariant verdict."""
     lines = [
         f"cenário: {scenario.id} — {scenario.title}",
         f"modo: {result.mode}" + (" (ACK implícito)" if result.meta.get("implicit_ack") else ""),
@@ -37,6 +38,11 @@ def summary_text(result: RunResult, scenario) -> str:
 
 
 def write_run(result: RunResult, scenario, out_dir: Path) -> Path:
+    """Writes ``events.jsonl``, ``summary.txt``, ``result.json`` and ``spacetime.png``.
+
+    Returns:
+        The run directory ``<out_dir>/<scenario>/<YYYYmmdd-HHMMSS>-<mode>``.
+    """
     from tom.report.spacetime import draw_spacetime
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -57,6 +63,7 @@ def write_run(result: RunResult, scenario, out_dir: Path) -> Path:
 
 
 def result_to_dict(result: RunResult) -> dict:
+    """Serializes a run's per-node results to plain JSON types."""
     return {
         "mode": result.mode,
         "packets": result.packets,

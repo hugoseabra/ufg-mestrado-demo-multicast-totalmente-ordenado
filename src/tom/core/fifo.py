@@ -1,7 +1,9 @@
-"""Per-sender FIFO buffer (PRD RF-03). The book assumes FIFO channels for
-totally ordered multicast (§5.2, p. 263); this buffer enforces it on top of
-any transport by holding packets until all earlier ones from the same sender
-have arrived."""
+"""Per-sender FIFO buffer (PRD RF-03).
+
+The book assumes FIFO channels for totally ordered multicast (§5.2, p. 263);
+this buffer enforces it on top of any transport by holding packets until all
+earlier ones from the same sender have arrived.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +11,14 @@ from tom.core.packet import Packet
 
 
 class FifoBuffer:
+    """Numbers outgoing packets and releases incoming ones in per-sender order.
+
+    Args:
+        self_id: This node's id.
+        peers: Ids of the other members; packets from anyone else are dropped.
+        enabled: False delivers out-of-order packets as they come (X3a), but still drops duplicates.
+    """
+
     def __init__(self, self_id: int, peers: list[int], enabled: bool = True) -> None:
         self.self_id = self_id
         self.peers = set(peers)
@@ -20,6 +30,7 @@ class FifoBuffer:
         self.last_dropped: Packet | None = None
 
     def next_out_seq(self) -> int:
+        """Returns the next outgoing sequence number (0, 1, 2, ...)."""
         seq = self._out_seq
         self._out_seq += 1
         return seq
@@ -29,8 +40,16 @@ class FifoBuffer:
         return [], False
 
     def accept(self, p: Packet) -> tuple[list[Packet], bool]:
-        """Returns (packets released in order, held). Duplicates and unknown
-        senders are dropped (([], False), last_dropped set)."""
+        """Accepts one incoming packet.
+
+        Args:
+            p: The packet received from the network.
+
+        Returns:
+            ``(released, held)``: packets now deliverable in sender order, and whether ``p`` was held
+            back waiting for an earlier one. Duplicates and unknown senders give ``([], False)`` and
+            set :attr:`last_dropped`.
+        """
         if p.sender not in self.peers:
             return self._drop(p)
 
@@ -61,4 +80,5 @@ class FifoBuffer:
         return released, False
 
     def held_count(self) -> int:
+        """Number of packets currently held back, for the panel."""
         return sum(len(h) for h in self.held.values())

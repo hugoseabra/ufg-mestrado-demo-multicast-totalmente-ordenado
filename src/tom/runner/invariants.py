@@ -26,6 +26,7 @@ def _sent(r: RunResult) -> dict[int, list[MsgKey]]:
 
 
 def total_order(r: RunResult) -> list[str]:
+    """Every running replica delivered the same sequence."""
     alive = _alive(r)
     if not alive:
         return []
@@ -38,6 +39,7 @@ def total_order(r: RunResult) -> list[str]:
 
 
 def validity(r: RunResult) -> list[str]:
+    """Without failures, every message sent was delivered by every replica."""
     sent = {k for ks in _sent(r).values() for k in ks}
     out = []
     for n in _alive(r):
@@ -48,6 +50,7 @@ def validity(r: RunResult) -> list[str]:
 
 
 def integrity(r: RunResult) -> list[str]:
+    """No message delivered twice, and nothing delivered that was never sent."""
     sent = {k for ks in _sent(r).values() for k in ks}
     out = []
     for n in r.nodes.values():
@@ -62,6 +65,7 @@ def integrity(r: RunResult) -> list[str]:
 
 
 def fifo_per_sender(r: RunResult) -> list[str]:
+    """Messages from one sender are delivered in the order they were sent."""
     order = {k: i for ks in _sent(r).values() for i, k in enumerate(ks)}
     out = []
     for n in r.nodes.values():
@@ -77,10 +81,12 @@ def fifo_per_sender(r: RunResult) -> list[str]:
 
 
 def ts_order(r: RunResult) -> list[str]:
+    """Each delivery log is sorted by ``(ts, id)``."""
     return [f"node {n.node} log not sorted by (ts, id): {n.log}" for n in r.nodes.values() if n.log != sorted(n.log)]
 
 
 def convergence(r: RunResult) -> list[str]:
+    """Final balances of the running replicas are equal."""
     balances = {n.node: n.balance for n in _alive(r)}
     if len(set(balances.values())) > 1:
         return [f"balances differ: {balances}"]
@@ -88,6 +94,7 @@ def convergence(r: RunResult) -> list[str]:
 
 
 def prefix_consistency(r: RunResult) -> list[str]:
+    """Under failure (X5): every log is a prefix of the longest log."""
     longest = max((n.log for n in r.nodes.values()), key=len, default=[])
     return [
         f"node {n.node} log {n.log} is not a prefix of {longest}"
@@ -110,6 +117,7 @@ def _cs_intervals(r: RunResult):
 
 
 def mutex_safety(r: RunResult) -> list[str]:
+    """Never two processes in the critical section at the same time (E2)."""
     iv = _cs_intervals(r)
     return [
         f"nodes {a[2]} and {b[2]} were in the critical section together"
@@ -119,6 +127,7 @@ def mutex_safety(r: RunResult) -> list[str]:
 
 
 def mutex_order(r: RunResult) -> list[str]:
+    """Critical-section entries follow ``(clock, procID)`` order (E2)."""
     keys = [x[3] for x in _cs_intervals(r)]
     return [] if keys == sorted(keys) else [f"entries not in (clock, procID) order: {keys}"]
 
@@ -140,6 +149,7 @@ ALL = {
 
 
 def check_tom(r: RunResult) -> list[str]:
+    """Runs the six invariants every tom run must satisfy (PRD §8)."""
     return [v for f in TOM_INVARIANTS.values() for v in f(r)]
 
 

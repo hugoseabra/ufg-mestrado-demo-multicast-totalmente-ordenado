@@ -1,9 +1,11 @@
-"""Space-time diagram in the style of slide 14: one line per replica, an arrow from
-each send to each receive, Lamport clock annotated on each event (PRD §9).
+"""Space-time diagram in the style of slide 14 (PRD §9).
 
-Events are placed by each node's wall clock. Between machines the sync error can be
-as large as the 1 ms intra-region latency, so a receive could look earlier than its
-send; drawing rule: a receive is never drawn before its send (moved to send + EPS)."""
+One line per replica, an arrow from each send to each receive, Lamport clock
+annotated on each event. Events are placed by each node's wall clock. Between
+machines the sync error can be as large as the 1 ms intra-region latency, so a
+receive could look earlier than its send; drawing rule: a receive is never
+drawn before its send (moved to send + EPS).
+"""
 
 from __future__ import annotations
 
@@ -39,6 +41,7 @@ def layout(result: RunResult):
 
 
 def draw_spacetime(result: RunResult, path: Path, title: str) -> None:
+    """Draws the diagram of a run to a PNG file."""
     import matplotlib
 
     matplotlib.use("Agg")

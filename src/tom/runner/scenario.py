@@ -12,6 +12,8 @@ TOPOLOGIES = {"intra": [1, 2, 3, 4], "four": [1, 2, 3, 4], "inter": [1, 2, 3, 4,
 
 @dataclass(frozen=True)
 class Op:
+    """One application operation fired by ``node`` at ``at_ms`` after the run starts."""
+
     at_ms: float
     node: int
     payload: dict
@@ -19,6 +21,8 @@ class Op:
 
 @dataclass
 class NetSpec:
+    """Simulated network (and AWS injection) settings of a scenario."""
+
     seed: int = 0
     jitter_ms: float = 0.0
     reorder: bool = False
@@ -27,6 +31,8 @@ class NetSpec:
 
 @dataclass(frozen=True)
 class Failure:
+    """A node that stops at ``at_ms`` (X5)."""
+
     at_ms: float
     node: int
     action: str = "stop"
@@ -34,6 +40,8 @@ class Failure:
 
 @dataclass
 class Scenario:
+    """A scenario of the catalog (PRD §7), loaded from ``scenarios/<id>.yaml``."""
+
     id: str
     title: str
     topology: str
@@ -51,6 +59,7 @@ class Scenario:
 
     @property
     def members(self) -> list[int]:
+        """Node ids of the scenario's topology."""
         return TOPOLOGIES[self.topology]
 
 
@@ -73,6 +82,7 @@ def _burst(spec: dict, members: list[int]) -> list[Op]:
 
 
 def load_scenario(path: str | Path) -> Scenario:
+    """Reads a scenario YAML, expanding ``burst`` blocks into operations."""
     d = yaml.safe_load(Path(path).read_text())
     topology = d["topology"]
     members = TOPOLOGIES[topology]

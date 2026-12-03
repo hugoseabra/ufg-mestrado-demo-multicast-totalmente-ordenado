@@ -11,10 +11,12 @@ from tom.sim.cluster import SimCluster
 
 
 def base_matrix(topology: str):
+    """Approximate one-way latencies of a topology (PRD §7)."""
     return INTER_MS if topology == "inter" else INTRA_MS
 
 
 def make_shaper(sc: Scenario, seed: int | None = None, overrides=None, matrix=None) -> LinkShaper:
+    """Builds the link shaper of a scenario; arguments override its network block."""
     net = sc.network or NetSpec()
     return LinkShaper(
         seed=net.seed if seed is None else seed,
@@ -28,6 +30,16 @@ def make_shaper(sc: Scenario, seed: int | None = None, overrides=None, matrix=No
 def run_sim(
     sc: Scenario, mode: str, implicit_ack: bool = False, seed: int | None = None, overrides=None, matrix=None
 ) -> RunResult:
+    """Runs a scenario in the simulator in one mode.
+
+    Args:
+        sc: The scenario.
+        mode: ``naive`` or ``tom``.
+        implicit_ack: Turn on implicit ACKs (E1).
+        seed: Replace the scenario's seed.
+        overrides: Replace the scenario's link overrides.
+        matrix: Replace the base latency matrix (e.g. the one measured on AWS).
+    """
     if sc.app == "mutex":
         from tom.sim.mutex_cluster import run_mutex_sim
 

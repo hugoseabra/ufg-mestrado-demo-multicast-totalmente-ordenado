@@ -13,6 +13,15 @@ from tom.sim.network import SimNetwork
 
 
 class MutexCluster:
+    """Mutex processes over a simulated network (E2).
+
+    Args:
+        members: Node ids.
+        coordinated: Fig. 5.10 algorithm (True) or the uncoordinated control (False).
+        shaper: Link delays.
+        cs_ms: Time each process stays in the critical section.
+    """
+
     def __init__(self, members: list[int], coordinated: bool, shaper: LinkShaper, cs_ms: float = 50.0) -> None:
         self.members = sorted(members)
         self.cs_ms = cs_ms
@@ -45,6 +54,8 @@ class MutexCluster:
             self.net.schedule(self.net.now_ms + self.cs_ms, lambda: self._apply(node, self.nodes[node].release()))
 
     def request(self, at_ms: float, node: int) -> None:
+        """Schedules a critical-section request on a node at a virtual time."""
+
         def fire():
             self.requests += 1
             self._apply(node, self.nodes[node].request())
@@ -52,6 +63,7 @@ class MutexCluster:
         self.net.schedule(at_ms, fire)
 
     def run(self, mode: str = "tom") -> RunResult:
+        """Runs until idle and returns each process's entries and events."""
         self.net.run_until_idle()
         nodes = {
             m: NodeResult(
@@ -70,6 +82,7 @@ class MutexCluster:
 
 
 def run_mutex_sim(sc, mode: str, shaper: LinkShaper) -> RunResult:
+    """Runs an E2-style scenario: ``tom`` = coordinated, ``naive`` = uncoordinated."""
     c = MutexCluster(sc.members, coordinated=(mode == "tom"), shaper=shaper)
     for op in sc.workload:
         c.request(op.at_ms, op.node)

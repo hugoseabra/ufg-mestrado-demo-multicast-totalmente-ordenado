@@ -1,7 +1,8 @@
 """Link shaper: per-link one-way delay, jitter and optional reordering.
 
 Used by the simulator and, on EC2, by the node transport to inject delays
-deterministically (fixed seed) for the scenarios marked "Teste" in the PRD."""
+deterministically (fixed seed) for the scenarios marked "Teste" in the PRD.
+"""
 
 from __future__ import annotations
 
@@ -40,6 +41,16 @@ def load_matrix(path: str | Path) -> Matrix:
 
 
 class LinkShaper:
+    """Per-link delay model with a fixed seed.
+
+    Args:
+        seed: Seed of the random generator; same seed, same delays.
+        base_ms: One-way base delay per ordered pair; missing pairs count as 0 ms.
+        jitter_ms: Extra uniform delay in ``[0, jitter_ms]``.
+        reorder: Extra per-packet delay (up to 3x the base) that breaks order inside a link.
+        overrides: Base delays that replace ``base_ms`` for given pairs (I4, X4).
+    """
+
     def __init__(
         self,
         seed: int,
@@ -56,11 +67,13 @@ class LinkShaper:
         self._rng = random.Random(seed)
 
     def base(self, src: int, dst: int) -> float:
+        """Returns the base one-way delay of a link in ms."""
         if (src, dst) in self.overrides:
             return self.overrides[(src, dst)]
         return self.base_ms.get((src, dst), 0.0)
 
     def delay(self, src: int, dst: int) -> float:
+        """Draws the delay of the next packet on a link, in ms."""
         d = self.base(src, dst)
         if self.jitter_ms:
             d += self._rng.uniform(0.0, self.jitter_ms)

@@ -12,6 +12,19 @@ EventKind = Literal["SEND", "RECV", "FIFO_HELD", "QUEUED", "DELIVERED", "DROPPED
 
 @dataclass
 class Event:
+    """Something a node observed, with its Lamport clock and wall-clock time (PRD RF-10).
+
+    Attributes:
+        kind: SEND, RECV, FIFO_HELD, QUEUED, DELIVERED, DROPPED, CS_ENTER or CS_EXIT.
+        node: Node where it happened.
+        clock: Lamport clock right after the event.
+        key: Key ``(ts, sender)`` of the packet involved.
+        packet_kind: MSG, ACK, ENTER or RELEASE.
+        wall: Wall-clock seconds (virtual in the simulator).
+        peer: Sender of a received packet.
+        ref: Message acknowledged by an ACK.
+    """
+
     kind: EventKind
     node: int
     clock: int
@@ -22,6 +35,7 @@ class Event:
     ref: MsgKey | None = None  # acknowledged message for ACK packets
 
     def to_dict(self) -> dict:
+        """Serializes to a JSON-friendly dict (tuples become lists)."""
         d = asdict(self)
         for k in ("key", "ref"):
             if d[k] is not None:
@@ -30,6 +44,7 @@ class Event:
 
     @classmethod
     def from_dict(cls, d: dict) -> Event:
+        """Rebuilds an event serialized by :meth:`to_dict`."""
         d = dict(d)
         for k in ("key", "ref"):
             if d.get(k) is not None:
@@ -48,9 +63,11 @@ class Output:
 
     @classmethod
     def empty(cls) -> Output:
+        """Returns an output with nothing to send, deliver or report."""
         return cls([], [], [])
 
     def extend(self, other: Output) -> None:
+        """Appends everything from another output to this one."""
         self.send += other.send
         self.deliver += other.deliver
         self.events += other.events

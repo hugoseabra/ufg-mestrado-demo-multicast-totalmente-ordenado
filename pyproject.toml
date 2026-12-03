@@ -31,18 +31,23 @@ target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "C4", "PT", "RET"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "C4", "PT", "RET", "D"]
 ignore = [
     "PLR2004",  # magic numbers: scenario values (35 ms, 1111.00) are the point of the tests
     "PLR0913",  # constructors mirror the PRD's configuration keys
     "RUF001", "RUF002", "RUF003",  # Portuguese text and the book's symbols (·, →, ×)
     "PLC0415",  # lazy imports on purpose: matplotlib/rich/httpx only when used; breaks a sim<->runner cycle
     "PLR0917",  # positional constructor arguments mirror the plan's interfaces
+    "D107",  # constructor arguments are documented in the class docstring (Google style)
+    "D105",  # magic methods are self-explanatory
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR0915", "B023"]
+"tests/**" = ["PLR0915", "B023", "D"]
 "src/tom/runner/invariants.py" = ["PLR0912", "PLR0915"]  # check_expect: one branch per documented expect key
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.isort]
 known-first-party = ["tom"]

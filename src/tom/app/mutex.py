@@ -1,5 +1,4 @@
-"""Mutual exclusion with totally ordered requests (Distributed Systems, 4th ed.,
-§5.2, Note 5.3 and Fig. 5.10, p. 264-266).
+"""Mutual exclusion with totally ordered requests (§5.2, Note 5.3 and Fig. 5.10, p. 264-266).
 
 To enter, a process puts ENTER (clock, procID) in its own queue and sends it to
 all. Whoever receives an ENTER queues it and always answers the requester with
@@ -10,7 +9,8 @@ RELEASE; receivers drop the releaser's request. Messages older than our own
 request are ignored, so a late ACK from a past round never blocks the head
 (p. 266). Cost: 3·(N−1) messages per entry and exit.
 
-coordinated=False is the negative control (design §7): enter as soon as asked."""
+coordinated=False is the negative control (design §7): enter as soon as asked.
+"""
 
 from __future__ import annotations
 
@@ -23,6 +23,16 @@ from tom.core.packet import MsgKey, Packet
 
 
 class Mutex:
+    """One process of the mutual-exclusion algorithm of Fig. 5.10.
+
+    Args:
+        node_id: This process's id.
+        members: Ids of every process in the group, including this one.
+        coordinated: False for the uncoordinated control (enter on request).
+        initial_clock: Starting Lamport clock.
+        wall: Wall-clock source for events (virtual time in the simulator).
+    """
+
     def __init__(
         self,
         node_id: int,
@@ -40,6 +50,7 @@ class Mutex:
         self.reset()
 
     def reset(self) -> None:
+        """Returns to the initial state: initial clock, empty queue, outside the critical section."""
         self._clock = LamportClock(self.initial_clock)
         self._seq = 0
         self.queue: list[tuple[MsgKey, str]] = []  # ((ts, sender), kind), all received messages
@@ -50,6 +61,7 @@ class Mutex:
 
     @property
     def clock(self) -> int:
+        """Current Lamport clock value."""
         return self._clock.value
 
     def _next_seq(self) -> int:
@@ -68,6 +80,11 @@ class Mutex:
         return Event(kind, self.node_id, self.clock, key, packet_kind, self.wall(), peer, ref)
 
     def request(self) -> Output:
+        """Asks for the critical section: queue ENTER locally and send it to every other process.
+
+        Returns:
+            The ENTER to broadcast, and a CS_ENTER event if entry is already allowed.
+        """
         out = Output.empty()
         ts = self._clock.tick_send()
         self.my_request = (ts, self.node_id)
@@ -82,6 +99,13 @@ class Mutex:
         return out
 
     def receive(self, p: Packet) -> Output:
+        """Handles ENTER, ACK or RELEASE from another process.
+
+        An ENTER is always answered with a direct ACK to its sender.
+
+        Returns:
+            The direct ACK (if any) and a CS_ENTER event if this process may now enter.
+        """
         out = Output.empty()
         self._clock.tick_receive(p.ts)
         out.events.append(self._event("RECV", p.key, p.kind, peer=p.sender, ref=p.ref))
@@ -115,6 +139,11 @@ class Mutex:
         out.events.append(self._event("CS_ENTER", self.my_request, "ENTER"))
 
     def release(self) -> Output:
+        """Leaves the critical section, clears stale ACKs and broadcasts RELEASE.
+
+        Returns:
+            The RELEASE to broadcast and a CS_EXIT event; empty if not in the critical section.
+        """
         out = Output.empty()
         if not self.in_cs:
             return out

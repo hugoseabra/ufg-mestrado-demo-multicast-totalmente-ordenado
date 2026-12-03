@@ -11,6 +11,8 @@ from tom.core.packet import MsgKey
 
 @dataclass
 class NodeResult:
+    """What one replica ended with: arrival order, delivery log, balance, events, counters."""
+
     node: int
     arrivals: list[MsgKey]
     log: list[MsgKey]
@@ -24,6 +26,8 @@ class NodeResult:
 
 @dataclass
 class RunResult:
+    """Every replica's result plus packet and multicast counts for one run."""
+
     nodes: dict[int, NodeResult]
     packets: int
     mode: str
@@ -68,18 +72,22 @@ def delivery_latency_ms(result: RunResult, node: int) -> tuple[float, float]:
 
 
 def packets_per_multicast(result: RunResult) -> float:
+    """Packets on the wire per multicast; N·(N−1) expected with explicit ACKs."""
     return result.packets / result.multicasts if result.multicasts else 0.0
 
 
 def converged(result: RunResult) -> bool:
+    """True when every running replica has the same log hash and balance."""
     alive = [n for n in result.nodes.values() if not n.stopped]
     return len({n.log_hash for n in alive}) <= 1 and len({n.balance for n in alive}) <= 1
 
 
 def divergence(results: list[RunResult]) -> float:
+    """Fraction of runs that did not converge (hypothesis 1)."""
     return sum(0 if converged(r) else 1 for r in results) / len(results) if results else 0.0
 
 
 def arrivals_differ(result: RunResult) -> bool:
+    """True when replicas received the messages in different orders."""
     seqs = [tuple(n.arrivals) for n in result.nodes.values() if not n.stopped]
     return len(set(seqs)) > 1

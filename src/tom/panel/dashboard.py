@@ -1,9 +1,12 @@
-"""Terminal panel (PRD §9): one column per replica — name, region, Lamport clock, then
-arrival order (input), hold-back queue with missing ACKs, FIFO-held packets, delivery
-order (output) and balance; verdict in the footer.
+"""Terminal panel (PRD §9).
 
-python -m tom.panel.dashboard live --inventory infra/ansible/inventory.yml [--record]
-python -m tom.panel.dashboard replay docs/resultados/<id>/<run>/events.jsonl [--record]"""
+One column per replica: name, region, Lamport clock, then arrival order (input),
+hold-back queue with missing ACKs, FIFO-held packets, delivery order (output)
+and balance; verdict in the footer.
+
+    python -m tom.panel.dashboard live --inventory infra/ansible/inventory.yml [--record]
+    python -m tom.panel.dashboard replay docs/resultados/<id>/<run>/events.jsonl [--record]
+"""
 
 from __future__ import annotations
 
@@ -35,6 +38,7 @@ def _verdict(states: dict[int, dict]) -> str:
 
 
 def states_from_result(result: RunResult) -> dict[int, dict]:
+    """Turns a finished run into the per-node state dicts the panel renders."""
     return {
         n: {
             "node": n,
@@ -51,6 +55,14 @@ def states_from_result(result: RunResult) -> dict[int, dict]:
 
 
 def render(states: dict[int, dict], verdict: str | None, compact: bool, title: str | None = None):
+    """Renders the replica columns and the verdict.
+
+    Args:
+        states: ``node -> state`` as returned by ``GET /state``.
+        verdict: Forced verdict; computed from logs and balances when None.
+        compact: Recording mode: short keys so eight columns fit a full screen.
+        title: Optional panel title.
+    """
     sep = " " if compact else "\n"
     table = Table(show_header=True, header_style="bold", box=None, pad_edge=False, padding=(0, 1), expand=False)
     table.add_column("", style="dim", no_wrap=True)
@@ -90,6 +102,7 @@ def render(states: dict[int, dict], verdict: str | None, compact: bool, title: s
 
 
 def render_side_by_side(naive: RunResult | None, tom: RunResult | None, compact: bool = False):
+    """Renders naive and tom runs one above the other: different inputs, same output."""
     blocks = []
     for result, title in ((naive, L.NAIVE_TITLE), (tom, L.TOM_TITLE)):
         if result is not None:
@@ -132,6 +145,7 @@ def replay_states(events_path: str | Path):
 
 
 def live(inventory: dict[int, str], interval: float = 0.2, compact: bool = False) -> None:
+    """Polls every node's ``/state`` and redraws until interrupted."""
     import httpx
     from rich.live import Live
 
@@ -150,6 +164,7 @@ def live(inventory: dict[int, str], interval: float = 0.2, compact: bool = False
 
 
 def replay(events_path: str | Path, delay: float = 0.15, compact: bool = False) -> None:
+    """Replays a recorded ``events.jsonl`` on the panel."""
     from rich.live import Live
 
     with Live(refresh_per_second=20) as view:
@@ -159,6 +174,7 @@ def replay(events_path: str | Path, delay: float = 0.15, compact: bool = False) 
 
 
 def main() -> None:
+    """Command line entry point (``live`` and ``replay``)."""
     ap = argparse.ArgumentParser(prog="tom-panel")
     sub = ap.add_subparsers(dest="cmd", required=True)
     lv = sub.add_parser("live")

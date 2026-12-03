@@ -2,6 +2,12 @@
 
 
 class LamportClock:
+    """Lamport logical clock (§5.2.1, p. 258-260).
+
+    Args:
+        initial: Starting value; slide 14 uses 5, 4, 8 and 7.
+    """
+
     def __init__(self, initial: int = 0) -> None:
         self.value = initial
 

@@ -20,4 +20,5 @@ REPLAY_TITLE = "reprodução"
 
 
 def region_of(node: int) -> str:
+    """Region name shown for a node (1-4 Virginia, 5-8 Oregon)."""
     return REGION_NAMES["us-east-1"] if node <= 4 else REGION_NAMES["us-west-2"]

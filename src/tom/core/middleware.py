@@ -26,6 +26,18 @@ Mode = Literal["naive", "tom"]
 
 
 class Middleware:
+    """Totally ordered multicast for one process, as a pure state machine.
+
+    Args:
+        node_id: This process's id.
+        members: Ids of every process in the group, including this one.
+        mode: ``naive`` (deliver on receipt) or ``tom`` (total order).
+        fifo: Enforce per-sender FIFO (on by default, also in naive).
+        initial_clock: Starting Lamport clock.
+        implicit_ack: Accept any later message as an ACK and skip ACKs before an own multicast (E1).
+        wall: Wall-clock source for events.
+    """
+
     def __init__(
         self,
         node_id: int,
@@ -52,6 +64,7 @@ class Middleware:
 
     # -- state -------------------------------------------------------------
     def reset(self) -> None:
+        """Returns to the initial state (clock, FIFO counters, queue, logs)."""
         self._clock = LamportClock(self.initial_clock)
         peers = [m for m in self.members if m != self.node_id]
         self.fifo = FifoBuffer(self.node_id, peers, enabled=self.fifo_enabled)
@@ -66,6 +79,7 @@ class Middleware:
 
     @property
     def clock(self) -> int:
+        """Current Lamport clock value."""
         return self._clock.value
 
     def _event(
@@ -80,6 +94,17 @@ class Middleware:
 
     # -- application side ----------------------------------------------------
     def multicast(self, payload: dict, kind: PacketKind = "MSG") -> Output:
+        """Multicasts an application message (§5.2, p. 263).
+
+        The sender timestamps it, keeps it in its own queue (tom) or delivers it at once (naive).
+
+        Args:
+            payload: Application operation.
+            kind: Packet kind, MSG for application messages.
+
+        Returns:
+            The packet to send to every other member, deliveries and events.
+        """
         ts = self._clock.tick_send()  # p. 263: timestamp with the current (incremented) clock
         p = Packet(sender=self.node_id, seq=self.fifo.next_out_seq(), ts=ts, kind=kind, payload=payload)
         out = Output([p], [], [self._event("SEND", p.key, kind)])
@@ -95,6 +120,18 @@ class Middleware:
     def receive(self, p: Packet, will_multicast: bool = False) -> Output:
         # will_multicast: with implicit_ack, the node is about to multicast; that message
         # (higher ts) will acknowledge everything queued so far, so no explicit ACK is sent.
+        """Handles a packet from the network.
+
+        The packet passes the FIFO buffer; each released MSG is queued and acknowledged to everyone
+        (tom) or delivered (naive); each ACK is recorded. Then the head is delivered while it can be.
+
+        Args:
+            p: Packet received.
+            will_multicast: With implicit ACKs, this node multicasts next, so no explicit ACK is sent.
+
+        Returns:
+            ACKs to send, deliveries and events.
+        """
         self._skip_ack = self.implicit_ack and will_multicast
         out = Output.empty()
         released, held = self.fifo.accept(p)
@@ -141,7 +178,7 @@ class Middleware:
         out.events.append(self._event("DELIVERED", p.key, p.kind))
 
     def _deliver_ready(self, out: Output) -> None:
-        """p. 263: deliver the head once it has been acknowledged by every other process."""
+        """P. 263: deliver the head once it has been acknowledged by every other process."""
         while (head := self.queue.head()) is not None and not self._missing(head):
             self._deliver(self.queue.pop_head(), out)
 

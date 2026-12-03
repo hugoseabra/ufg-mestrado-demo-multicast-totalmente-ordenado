@@ -1,4 +1,4 @@
-"""Command line: python -m tom.runner.cli demo <id> --target {sim,aws} [--panel] [--record]"""
+"""Command line: ``python -m tom.runner.cli demo <id> --target {sim,aws} [--panel] [--record]``."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from tom.runner.scenario import load_scenario
 
 
 def demo(args) -> int:
+    """Runs one scenario in each declared mode, writes the reports and prints the summaries."""
     path = Path(args.scenarios) / f"{args.id}.yaml"
     if not path.exists():
         print(f"cenário desconhecido: {args.id}", file=sys.stderr)
@@ -49,6 +50,7 @@ def demo(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Command line entry point; returns the process exit code."""
     ap = argparse.ArgumentParser(prog="tom")
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("demo", help="run one scenario in naive and tom modes")
