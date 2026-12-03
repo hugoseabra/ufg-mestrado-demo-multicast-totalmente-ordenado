@@ -1,0 +1,19 @@
+from pathlib import Path
+
+from tom.runner.cli import main
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_demo_sim_writes_both_modes(tmp_path, capsys):
+    code = main(["demo", "x1", "--target", "sim", "--out", str(tmp_path), "--scenarios", str(ROOT / "scenarios")])
+    assert code == 0
+    runs = sorted(p.name for p in (tmp_path / "x1").iterdir())
+    assert len(runs) == 2 and runs[0].endswith("naive") and runs[1].endswith("tom")
+    out = capsys.readouterr().out
+    assert "divergiram" in out and "convergiram" in out
+
+
+def test_demo_unknown_scenario(tmp_path):
+    assert main(["demo", "zz", "--target", "sim", "--out", str(tmp_path),
+                 "--scenarios", str(ROOT / "scenarios")]) == 2
