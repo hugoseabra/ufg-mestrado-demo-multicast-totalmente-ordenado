@@ -1,7 +1,7 @@
 """Observable events emitted by the middleware (used by reports and the panel)."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Literal
 
 from tom.core.packet import MsgKey, Packet
@@ -43,6 +43,7 @@ class Output:
     send: list[Packet]
     deliver: list[Packet]
     events: list[Event]
+    direct: list[tuple[int, Packet]] = field(default_factory=list)  # (destination, packet)
 
     @classmethod
     def empty(cls) -> Output:
@@ -52,3 +53,4 @@ class Output:
         self.send += other.send
         self.deliver += other.deliver
         self.events += other.events
+        self.direct += other.direct

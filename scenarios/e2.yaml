@@ -1,0 +1,21 @@
+id: e2
+title: Mutual exclusion — the eight nodes ask for the critical section at once
+book: "§5.2, Note 5.3 and Fig. 5.10, p. 264-266"
+topology: inter
+app: mutex
+modes: [naive, tom]   # naive = uncoordinated control: enter as soon as asked (design §7)
+network: {seed: 3, jitter_ms: 2}
+workload:
+  - {at_ms: 0, node: 1, op: {type: request}}
+  - {at_ms: 0, node: 2, op: {type: request}}
+  - {at_ms: 0, node: 3, op: {type: request}}
+  - {at_ms: 0, node: 4, op: {type: request}}
+  - {at_ms: 0, node: 5, op: {type: request}}
+  - {at_ms: 0, node: 6, op: {type: request}}
+  - {at_ms: 0, node: 7, op: {type: request}}
+  - {at_ms: 0, node: 8, op: {type: request}}
+expect:
+  naive:
+    violated: [mutex_safety]
+  tom:
+    invariants: [mutex_safety, mutex_order]
