@@ -1,4 +1,4 @@
-"""Replicated bank account of Fig. 5.9 (Distributed Systems, 4th ed., §5.2, p. 262).
+"""Replicated bank account of Fig. 5.9 (Distributed Systems, 4th ed., §5.2, p. 263).
 
 Deposit and interest do not commute: deposit-then-interest on 1000.00 gives
 1111.00, interest-then-deposit gives 1110.00. Replicas converge only if every

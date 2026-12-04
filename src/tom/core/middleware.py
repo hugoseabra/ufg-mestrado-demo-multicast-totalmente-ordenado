@@ -178,7 +178,7 @@ class Middleware:
         out.events.append(self._event("DELIVERED", p.key, p.kind))
 
     def _deliver_ready(self, out: Output) -> None:
-        """P. 263: deliver the head once it has been acknowledged by every other process."""
+        """P. 264: deliver the head once it has been acknowledged by every other process."""
         while (head := self.queue.head()) is not None and not self._missing(head):
             self._deliver(self.queue.pop_head(), out)
 

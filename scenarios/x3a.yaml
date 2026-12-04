@@ -1,6 +1,6 @@
 id: x3a
 title: Network reorders inside a link; middleware FIFO off
-book: "§5.2, p. 263-264 (FIFO channels assumed); §8.4, p. 524-527"
+book: "§5.2, p. 264 (FIFO channels assumed); §8.4, p. 524-527"
 topology: inter
 modes: [tom]
 fifo: false
