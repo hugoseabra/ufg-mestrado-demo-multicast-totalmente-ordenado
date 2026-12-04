@@ -6,7 +6,7 @@ ANSIBLE   := cd infra/ansible && ansible-playbook
 INVENTORY := infra/ansible/inventory.yml
 TOPOLOGY  ?= inter
 SCENARIO  ?= i1
-REF       ?= v0.1.0
+REF       ?= v0.1.1
 SSH_KEY   ?= ~/.ssh/tom-demo
 VA_A       = $$($(PYTHON) -c "import yaml;print(yaml.safe_load(open('$(INVENTORY)'))['all']['children']['nodes']['hosts']['va-a']['ansible_host'])")
 SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no ec2-user@$(VA_A)
