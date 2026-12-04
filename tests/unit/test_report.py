@@ -60,4 +60,5 @@ def test_mutex_summary_reports_mutual_exclusion_not_convergence():
     naive = summary_text(run_sim(sc, "naive"), sc)
     assert "resultado: exclusão mútua respeitada" in tom
     assert "resultado: exclusão mútua violada" in naive
-    assert "convergiram" not in tom and "divergiram" not in naive
+    assert "convergiram" not in tom
+    assert "divergiram" not in naive
