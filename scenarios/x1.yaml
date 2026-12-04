@@ -1,6 +1,6 @@
 id: x1
 title: Fig. 5.9 across regions
-book: "§5.2, Fig. 5.9, p. 262"
+book: "§5.2, Fig. 5.9, p. 263"
 topology: inter          # nodes 1-4 in Virginia, 5-8 in Oregon
 modes: [naive, tom]
 fifo: true

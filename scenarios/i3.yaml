@@ -1,6 +1,6 @@
 id: i3
 title: Two messages with the same timestamp
-book: "§5.2, p. 263 (ties broken by process id)"
+book: "§5.2, p. 262 (ties broken by process id)"
 topology: intra
 modes: [tom]
 initial_clocks: {2: 5, 3: 5}

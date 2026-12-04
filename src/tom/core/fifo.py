@@ -1,6 +1,6 @@
 """Per-sender FIFO buffer (PRD RF-03).
 
-The book assumes FIFO channels for totally ordered multicast (§5.2, p. 263);
+The book assumes FIFO channels for totally ordered multicast (§5.2, p. 264);
 this buffer enforces it on top of any transport by holding packets until all
 earlier ones from the same sender have arrived.
 """

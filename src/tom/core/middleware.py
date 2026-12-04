@@ -7,7 +7,7 @@ the events observed. The same object runs in the simulator and on EC2.
 mode="naive": deliver on receipt (no ordering beyond FIFO) — the uncoordinated
 baseline of Fig. 5.9 (p. 262).
 mode="tom": hold-back queue ordered by (ts, sender) + ACK to every member;
-deliver the head once every other process has acknowledged it (p. 263).
+deliver the head once every other process has acknowledged it (p. 264).
 """
 
 from __future__ import annotations
@@ -94,7 +94,7 @@ class Middleware:
 
     # -- application side ----------------------------------------------------
     def multicast(self, payload: dict, kind: PacketKind = "MSG") -> Output:
-        """Multicasts an application message (§5.2, p. 263).
+        """Multicasts an application message (§5.2, p. 264).
 
         The sender timestamps it, keeps it in its own queue (tom) or delivers it at once (naive).
 
@@ -105,14 +105,14 @@ class Middleware:
         Returns:
             The packet to send to every other member, deliveries and events.
         """
-        ts = self._clock.tick_send()  # p. 263: timestamp with the current (incremented) clock
+        ts = self._clock.tick_send()  # p. 264: timestamp with the current (incremented) clock
         p = Packet(sender=self.node_id, seq=self.fifo.next_out_seq(), ts=ts, kind=kind, payload=payload)
         out = Output([p], [], [self._event("SEND", p.key, kind)])
         self.arrivals.append(p.key)  # the sender's own replica sees its message first
         if self.mode == "naive":
             self._deliver(p, out)
         else:
-            self._enqueue(p, out)  # the sender also queues its own message (p. 263)
+            self._enqueue(p, out)  # the sender also queues its own message (p. 264)
             self._deliver_ready(out)
         return out
 
@@ -147,7 +147,7 @@ class Middleware:
         return out
 
     def _on_packet(self, q: Packet, out: Output) -> None:
-        self._clock.tick_receive(q.ts)  # p. 260: C <- max(C, ts) + 1
+        self._clock.tick_receive(q.ts)  # p. 262: C <- max(C, ts) + 1
         out.events.append(self._event("RECV", q.key, q.kind, peer=q.sender, ref=q.ref))
         self.max_ts_from[q.sender] = max(self.max_ts_from.get(q.sender, 0), q.ts)
         if q.kind == "MSG":

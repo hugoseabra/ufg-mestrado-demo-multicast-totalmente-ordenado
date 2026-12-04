@@ -1,6 +1,6 @@
 id: i1
 title: Fig. 5.9 inside one region (deposit and interest)
-book: "§5.2, Fig. 5.9, p. 262"
+book: "§5.2, Fig. 5.9, p. 263"
 topology: intra
 modes: [naive, tom]
 workload:

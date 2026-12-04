@@ -1,4 +1,4 @@
-"""Hold-back queue ordered by (ts, sender) (§5.2, p. 263; PRD RF-04/05).
+"""Hold-back queue ordered by (ts, sender) (§5.2, p. 264; PRD RF-04/05).
 
 ACKs are stored by message key even if the message itself has not arrived
 yet: with different link latencies an ACK can overtake the message it

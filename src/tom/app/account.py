@@ -28,7 +28,7 @@ def log_hash(log: list[MsgKey]) -> str:
 
 
 class Account:
-    """Bank account replicated by state-machine replication (Fig. 5.9, p. 262).
+    """Bank account replicated by state-machine replication (Fig. 5.9, p. 263).
 
     Args:
         initial: Starting balance (1000.00 in the book's example).

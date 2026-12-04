@@ -4,9 +4,9 @@ Trabalho final da disciplina de Sistemas Distribuídos (mestrado, UFG), de Hugo 
 
 ## O problema
 
-Uma conta bancária replicada em duas costas recebe, ao mesmo tempo, um depósito de US$ 100 e juros de 1 % (Fig. 5.9, p. 262). Cada réplica aplica primeiro a operação que chegou antes. Uma termina com 1111,00, a outra com 1110,00. As operações não comutam, então as réplicas só convergem se todas as aplicarem **na mesma ordem**.
+Uma conta bancária replicada em duas costas recebe, ao mesmo tempo, um depósito de US$ 100 e juros de 1 % (Fig. 5.9, p. 263). Cada réplica aplica primeiro a operação que chegou antes. Uma termina com 1111,00, a outra com 1110,00. As operações não comutam, então as réplicas só convergem se todas as aplicarem **na mesma ordem**.
 
-## O algoritmo (§5.2, p. 263–264)
+## O algoritmo (§5.2, p. 264)
 
 1. Cada processo tem um relógio de Lamport: `C ← C + 1` ao enviar; `C ← max(C, ts) + 1` ao receber.
 2. O emissor carimba a mensagem com `(ts, id)`, guarda na própria fila e a envia a todos.

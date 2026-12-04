@@ -1,6 +1,6 @@
 id: x2
 title: The cost is the slowest path — neighbor waits for Oregon
-book: "§5.2, p. 263 (delivery needs every ACK)"
+book: "§5.2, p. 264 (delivery needs every ACK)"
 topology: inter
 modes: [tom]
 workload:

@@ -1,6 +1,6 @@
 id: x4
 title: One slow link (800 ms) slows delivery everywhere
-book: "§5.2, p. 263"
+book: "§5.2, p. 264"
 topology: inter
 modes: [tom]
 aws_injection: true

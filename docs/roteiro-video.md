@@ -23,21 +23,21 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 1. `make demo SCENARIO=i1`
 2. Bloco **sem ordenação**: linha *saldo*, 1111,00 nas 4 colunas, veredito *convergiram*. Bloco **ordem total**: o mesmo resultado.
 3. "Começo pelo caso que parece funcionar. Quatro réplicas na Virgínia, um depósito e, 5 ms depois, juros de 1 %. Sem nenhuma coordenação, as quatro chegam a 1111,00: a rede leva menos de meio milissegundo, então todas recebem as operações na mesma ordem. Repeti 20 vezes: nenhuma divergência."
-4. §5.2, Fig. 5.9, p. 262.
+4. §5.2, Fig. 5.9, p. 263.
 
 ## 2. X1 — a mesma conta entre Virgínia e Oregon (sem ordenação)
 
 1. `make demo SCENARIO=x1`
 2. Bloco **sem ordenação**: coluna *chegada* — `1·1 1·5` nas colunas `va-*`, `1·5 1·1` nas `or-*`. Linha *saldo*: 1111,00 na Virgínia, 1110,00 no Oregon. Veredito em vermelho: *divergiram*.
-3. "Agora uma réplica em cada costa, como na figura do livro. O depósito sai da Virgínia, os juros do Oregon, com os mesmos 5 ms de diferença. Mas a rede entre as regiões leva 30 ms, maior que a diferença: cada lado recebe primeiro a sua operação. A Virgínia aplica depósito e depois juros, 1111; o Oregon, juros e depois depósito, 1110. Em 20 execuções, divergiu nas 20."
-4. §5.2, Fig. 5.9, p. 262.
+3. "Agora uma réplica em cada costa, como na figura do livro — lá o depósito sai de San Francisco e os juros de Nova York; aqui, da Virgínia e do Oregon. O depósito sai da Virgínia, os juros do Oregon, com os mesmos 5 ms de diferença. Mas a rede entre as regiões leva 30 ms, maior que a diferença: cada lado recebe primeiro a sua operação. A Virgínia aplica depósito e depois juros, 1111; o Oregon, juros e depois depósito, 1110. Em 20 execuções, divergiu nas 20."
+4. §5.2, Fig. 5.9, p. 263.
 
 ## 3. X1 — com ordem total
 
 1. (mesma execução; bloco **ordem total**)
 2. Linha *chegada*: a mesma desordem do bloco sem ordenação. Linha *entrega*: `1·1 1·5` em **todas** as 8 colunas. Saldo 1111,00 nas 8, veredito *convergiram*. No resumo acima do painel: *pacotes por multicast: 56.0*.
 3. "Com o algoritmo do livro, as mensagens continuam chegando em ordens diferentes — a rede é a mesma. O que muda é a entrega: cada réplica segura a mensagem numa fila ordenada pelo relógio de Lamport e só entrega quando todos confirmaram. Todas entregam na mesma ordem e convergem. O preço aparece no resumo: 56 pacotes por operação, N vezes N menos um."
-4. §5.2, p. 263–264.
+4. §5.2, p. 264.
 
 ## 4. I4 — o slide 14 em máquinas reais
 
@@ -51,7 +51,7 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 1. `make demo SCENARIO=x2`
 2. No diagrama [`x2/…/spacetime.png`](resultados/x2/20261204-132052-tom/spacetime.png): as entregas (quadrados vermelhos) no Oregon vêm **antes** das entregas na Virgínia. Números: va-b, a 0,45 ms de va-a, entrega em 62,5 ms; or-a em 34,5 ms.
 3. "Um detalhe que surpreende: va-a manda uma mensagem e o vizinho dela, a menos de um milissegundo, só entrega 62 ms depois — depois do Oregon. Ele precisa do ACK do Oregon, e isso é uma ida e volta de 30 ms para cada lado. Com ordem total, todo mundo anda no passo do enlace mais lento."
-4. §5.2, p. 263.
+4. §5.2, p. 264.
 
 ## 6. X5 — um nó para
 
@@ -79,7 +79,7 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 1. `make demo SCENARIO=x3b`
 2. Linha *retidos FIFO*: 1 em va-a. *Entrega* `1·5 12·1` nas 8, veredito *convergiram*.
 3. "Mesma rede, mesmo atraso, FIFO ligado. O ACK de or-a chega antes de m5, mas o buffer FIFO vê que falta um número de sequência e o segura. Quando m5 chega, os dois são liberados na ordem certa. É esse mecanismo que dá a garantia que o argumento de corretude precisa."
-4. §5.2, p. 263; §8.4, p. 525.
+4. §5.2, p. 264; §8.4, p. 525.
 
 ## 10. I2 — rajada
 
@@ -93,14 +93,14 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 1. `make demo SCENARIO=i3`
 2. *Entrega*: `6·2 6·3` em todas as colunas.
 3. "Dois processos mandam mensagens com o mesmo timestamp, 6. O empate é desfeito pelo identificador do processo: todos entregam primeiro a do processo 2. É o que torna a ordem total."
-4. §5.2, p. 263.
+4. §5.2, p. 262 (desempate por ⟨ts, id⟩).
 
 ## 12. X4 — um enlace lento
 
 1. `make demo SCENARIO=x4`
 2. No resumo: entrega em va-a ~1660 ms, contra 58 ms no X1.
 3. "Basta um enlace ruim. Pus 800 ms entre va-a e or-a. A mensagem de va-a precisa do ACK de or-a: a entrega sobe de 58 ms para mais de um segundo e meio — e a mensagem de va-b, que nem usa esse enlace, também espera, porque a ordem total obriga."
-4. §5.2, p. 263.
+4. §5.2, p. 264.
 
 ## 13. E1 — ACK implícito
 
