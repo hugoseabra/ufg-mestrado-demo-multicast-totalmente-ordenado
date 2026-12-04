@@ -5,19 +5,19 @@ Execuções reais em 4 instâncias `t3.micro` na Virgínia (intra) e em 8 instâ
 | Métrica | Intra (4 nós, us-east-1) | Inter (8 nós, us-east-1 + us-west-2) | Fonte |
 | --- | --- | --- | --- |
 | Latência de ida entre nós (p50 do RTT TCP / 2) | 0,45 ms (0,33–0,60) | 0,45 ms dentro da região; **30,1 ms** entre regiões (27,6–31,1) | `latency-matrix.json` |
-| Divergência do `naive`, depósito e juros a 5 ms (N = 20) | **0 %** (20 × 1111,00) | **100 %** (20 × 1111,00 / 1110,00) | `i1/divergencia-*.json`, `x1/divergencia-*.json` |
-| Latência de entrega em `tom`, no próprio emissor (p50) | 1,5 ms | 58,1 ms (va-a), 61,7 ms (or-a) | `i1/…-tom`, `x1/…-tom` |
+| Divergência sem ordenação, depósito e juros a 5 ms (N = 20) | **0 %** (20 × 1111,00) | **100 %** (20 × 1111,00 / 1110,00) | `i1/divergencia-*.json`, `x1/divergencia-*.json` |
+| Latência de entrega com ordem total, no próprio emissor (p50) | 1,5 ms | 58,1 ms (va-a), 61,7 ms (or-a) | `i1/…-tom`, `x1/…-tom` |
 | Vizinho a 0,45 ms do emissor espera | — | 62,5 ms; os nós do Oregon, 30–35 ms | `x2/20261204-132052-tom/events.jsonl` |
-| Pacotes por multicast, `naive` | 3 = N − 1 | 7 = N − 1 | `i1/…-naive`, `x1/…-naive` |
-| Pacotes por multicast, `tom` | **12** = N·(N − 1) | **56** = N·(N − 1) | `i1/…-tom`, `x1/…-tom` |
+| Pacotes por multicast, sem ordenação | 3 = N − 1 | 7 = N − 1 | `i1/…-naive`, `x1/…-naive` |
+| Pacotes por multicast, ordem total | **12** = N·(N − 1) | **56** = N·(N − 1) | `i1/…-tom`, `x1/…-tom` |
 | Fila de retenção máxima | 1 (I1); 199 na rajada de 200 operações (I2) | 2 (X1); 4 (X6) | `result.json` de cada execução |
 | Pacotes retidos pelo FIFO | 0 | 0 sem injeção; 1 com o primeiro pacote atrasado (X3b) | `x3b/20261204-132126-tom` |
 
 Leitura:
 
 - **Hipótese 1, a janela de divergência é a latência.** Com as duas operações separadas por 5 ms, a rede intra (0,45 ms) nunca inverte a ordem; a inter (30 ms) inverte sempre.
-- **Hipótese 2, o custo é o caminho mais lento.** Em `tom` a entrega espera ida e volta até o nó mais distante: ~2 × 30 ms ≈ 60 ms, inclusive para o vizinho que está a menos de 1 ms. Os nós do Oregon entregam antes dos vizinhos da Virgínia.
-- **Custo em mensagens.** N·(N − 1) pacotes por multicast com ACK explícito: 4× o `naive` na intra, 8× na inter.
+- **Hipótese 2, o custo é o caminho mais lento.** Com ordem total a entrega espera ida e volta até o nó mais distante: ~2 × 30 ms ≈ 60 ms, inclusive para o vizinho que está a menos de 1 ms. Os nós do Oregon entregam antes dos vizinhos da Virgínia.
+- **Custo em mensagens.** N·(N − 1) pacotes por multicast com ACK explícito: 4× o modo sem ordenação na intra, 8× na inter.
 
 Extras medidos:
 

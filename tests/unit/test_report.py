@@ -16,7 +16,7 @@ def test_summary_fields():
     text = summary_text(run_sim(sc, "tom"), sc)
     for field in (
         "cenário: x1",
-        "modo: tom",
+        "modo: ordem total",
         "convergiram",
         "latência",
         "p50",
@@ -62,3 +62,10 @@ def test_mutex_summary_reports_mutual_exclusion_not_convergence():
     assert "resultado: exclusão mútua violada" in naive
     assert "convergiram" not in tom
     assert "divergiram" not in naive
+
+
+def test_summary_mode_labels_are_plain_portuguese():
+    sc = load_scenario(ROOT / "x1.yaml")
+    assert "modo: sem ordenação" in summary_text(run_sim(sc, "naive"), sc)
+    e1 = load_scenario(ROOT / "e1.yaml")
+    assert "modo: ordem total (ACK implícito)" in summary_text(run_sim(e1, "tom", implicit_ack=True), e1)

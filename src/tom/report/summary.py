@@ -7,6 +7,7 @@ import math
 import time
 from pathlib import Path
 
+from tom.panel.labels import MODE_NAMES
 from tom.runner import invariants as inv
 from tom.runner.metrics import RunResult, converged, delivery_latency_ms, packets_per_multicast
 
@@ -22,7 +23,8 @@ def summary_text(result: RunResult, scenario) -> str:
     """Human-readable summary of a run, in Portuguese, ending with the invariant verdict."""
     lines = [
         f"cenário: {scenario.id} — {scenario.title}",
-        f"modo: {result.mode}" + (" (ACK implícito)" if result.meta.get("implicit_ack") else ""),
+        f"modo: {MODE_NAMES.get(result.mode, result.mode)}"
+        + (" (ACK implícito)" if result.meta.get("implicit_ack") else ""),
         f"alvo: {result.meta.get('target', 'sim')}" + (" com injeção" if result.meta.get("injection") else ""),
         f"resultado: {_verdict(result, scenario)}",
         *(

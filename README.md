@@ -33,7 +33,7 @@ Cada nó tem as três camadas da Fig. 5.8 (p. 262). O protocolo inteiro mora no 
 | Camada | Pasta | O que tem |
 | --- | --- | --- |
 | Aplicação | [`src/tom/app`](src/tom/app) | conta replicada, exclusão mútua |
-| Middleware | [`src/tom/core`](src/tom/core) | relógio, FIFO, fila de retenção, modos `naive` e `tom` |
+| Middleware | [`src/tom/core`](src/tom/core) | relógio, FIFO, fila de retenção; modos sem ordenação (`naive`) e ordem total (`tom`, de *totally ordered multicast*) |
 | Rede | [`src/tom/net`](src/tom/net) | TCP entre réplicas, modelador de enlace, medição de latência |
 | Processo de uma réplica | [`src/tom/node`](src/tom/node) | junta as três camadas e expõe a API de controle |
 | Fora do protocolo | [`src/tom/runner`](src/tom/runner), [`src/tom/report`](src/tom/report), [`src/tom/panel`](src/tom/panel), [`src/tom/sim`](src/tom/sim) | cenários e invariantes, relatórios, painel do vídeo, simulador |

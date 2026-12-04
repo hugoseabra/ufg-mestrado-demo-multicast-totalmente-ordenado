@@ -36,8 +36,9 @@ def test_side_by_side_balances():
     out = text(render_side_by_side(run_sim(sc, "naive"), run_sim(sc, "tom"), compact=True), width=220)
     assert "1111.00" in out
     assert "1110.00" in out
-    assert "naive" in out
-    assert "tom" in out
+    assert "sem ordenação" in out
+    assert "ordem total" in out
+    assert "naive" not in out  # code names stay out of what the audience sees
 
 
 def test_columns_show_queue_and_missing_acks():

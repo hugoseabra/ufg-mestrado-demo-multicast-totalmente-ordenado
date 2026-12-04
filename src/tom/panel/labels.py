@@ -14,8 +14,9 @@ CONVERGED = "convergiram"
 DIVERGED = "divergiram"
 VERDICT = "veredito"
 IN_CS = "na região crítica"
-NAIVE_TITLE = "naive — sem ordenação"
-TOM_TITLE = "tom — ordem total"
+NAIVE_TITLE = "sem ordenação"
+TOM_TITLE = "ordem total"
+MODE_NAMES = {"naive": NAIVE_TITLE, "tom": TOM_TITLE}  # code names -> what the audience reads
 REPLAY_TITLE = "reprodução"
 
 

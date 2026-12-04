@@ -94,7 +94,7 @@ def divergence(args: argparse.Namespace) -> int:
     out = Path(args.out) / sc.id / f"divergencia-{time.strftime('%Y%m%d-%H%M%S')}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1))
-    print(f"{sc.id}: divergência naive = {data['divergence']:.0%} em {args.runs} execuções (gravado em {out})")
+    print(f"{sc.id}: divergência sem ordenação = {data['divergence']:.0%} em {args.runs} execuções (gravado em {out})")
     return 0
 
 

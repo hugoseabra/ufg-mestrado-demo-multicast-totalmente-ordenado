@@ -21,21 +21,21 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 ## 1. I1 — Fig. 5.9 dentro de uma região
 
 1. `make demo SCENARIO=i1`
-2. Bloco **naive**: linha *saldo*, 1111,00 nas 4 colunas, veredito *convergiram*. Bloco **tom**: o mesmo resultado.
+2. Bloco **sem ordenação**: linha *saldo*, 1111,00 nas 4 colunas, veredito *convergiram*. Bloco **ordem total**: o mesmo resultado.
 3. "Começo pelo caso que parece funcionar. Quatro réplicas na Virgínia, um depósito e, 5 ms depois, juros de 1 %. Sem nenhuma coordenação, as quatro chegam a 1111,00: a rede leva menos de meio milissegundo, então todas recebem as operações na mesma ordem. Repeti 20 vezes: nenhuma divergência."
 4. §5.2, Fig. 5.9, p. 262.
 
-## 2. X1 — a mesma conta entre Virgínia e Oregon (naive)
+## 2. X1 — a mesma conta entre Virgínia e Oregon (sem ordenação)
 
 1. `make demo SCENARIO=x1`
-2. Bloco **naive**: coluna *chegada* — `1·1 1·5` nas colunas `va-*`, `1·5 1·1` nas `or-*`. Linha *saldo*: 1111,00 na Virgínia, 1110,00 no Oregon. Veredito em vermelho: *divergiram*.
+2. Bloco **sem ordenação**: coluna *chegada* — `1·1 1·5` nas colunas `va-*`, `1·5 1·1` nas `or-*`. Linha *saldo*: 1111,00 na Virgínia, 1110,00 no Oregon. Veredito em vermelho: *divergiram*.
 3. "Agora uma réplica em cada costa, como na figura do livro. O depósito sai da Virgínia, os juros do Oregon, com os mesmos 5 ms de diferença. Mas a rede entre as regiões leva 30 ms, maior que a diferença: cada lado recebe primeiro a sua operação. A Virgínia aplica depósito e depois juros, 1111; o Oregon, juros e depois depósito, 1110. Em 20 execuções, divergiu nas 20."
 4. §5.2, Fig. 5.9, p. 262.
 
-## 3. X1 — com ordem total (tom)
+## 3. X1 — com ordem total
 
-1. (mesma execução; bloco **tom**)
-2. Linha *chegada*: a mesma desordem do naive. Linha *entrega*: `1·1 1·5` em **todas** as 8 colunas. Saldo 1111,00 nas 8, veredito *convergiram*. No resumo acima do painel: *pacotes por multicast: 56.0*.
+1. (mesma execução; bloco **ordem total**)
+2. Linha *chegada*: a mesma desordem do bloco sem ordenação. Linha *entrega*: `1·1 1·5` em **todas** as 8 colunas. Saldo 1111,00 nas 8, veredito *convergiram*. No resumo acima do painel: *pacotes por multicast: 56.0*.
 3. "Com o algoritmo do livro, as mensagens continuam chegando em ordens diferentes — a rede é a mesma. O que muda é a entrega: cada réplica segura a mensagem numa fila ordenada pelo relógio de Lamport e só entrega quando todos confirmaram. Todas entregam na mesma ordem e convergem. O preço aparece no resumo: 56 pacotes por operação, N vezes N menos um."
 4. §5.2, p. 263–264.
 
@@ -63,7 +63,7 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 ## 7. X6 — chegada diferente, entrega igual (Fig. 8.29)
 
 1. `make demo SCENARIO=x6`
-2. Bloco **tom**, linha *chegada*: na Virgínia `1·1 2·1 1·5 2·5`, no Oregon `1·5 2·5 1·1 2·1`. Linha *entrega*: `1·1 1·5 2·1 2·5` nas 8. Bloco **naive**: 1184,22 × 1182,71.
+2. Bloco **ordem total**, linha *chegada*: na Virgínia `1·1 2·1 1·5 2·5`, no Oregon `1·5 2·5 1·1 2·1`. Linha *entrega*: `1·1 1·5 2·1 2·5` nas 8. Bloco **sem ordenação**: 1184,22 × 1182,71.
 3. "Duas réplicas enviam duas mensagens cada. Cada região recebe primeiro as suas. Sem ordenação, os saldos se separam. Com ordem total, a entrada continua diferente em cada máquina, mas a saída é a mesma — e a ordem de cada emissor é respeitada: m1 antes de m2, m3 antes de m4."
 4. §8.4, Fig. 8.28–8.30, p. 524–527.
 
@@ -84,8 +84,8 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 ## 10. I2 — rajada
 
 1. `make demo SCENARIO=i2`
-2. Bloco **naive**: saldos diferentes entre colunas, *divergiram*. Bloco **tom**: *convergiram*; no resumo, *fila máxima: 199*.
-3. "Mesmo numa rede de meio milissegundo, se as operações forem simultâneas a ordem se perde: 200 operações ao mesmo tempo e o naive diverge. Com ordem total, convergem — a fila chega a 199 mensagens esperando confirmação."
+2. Bloco **sem ordenação**: saldos diferentes entre colunas, *divergiram*. Bloco **ordem total**: *convergiram*; no resumo, *fila máxima: 199*.
+3. "Mesmo numa rede de meio milissegundo, se as operações forem simultâneas a ordem se perde: 200 operações ao mesmo tempo e, sem ordenação, as réplicas divergem. Com ordem total, convergem — a fila chega a 199 mensagens esperando confirmação."
 4. §5.2, p. 262–264.
 
 ## 11. I3 — empate de timestamp
@@ -112,7 +112,7 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 ## 14. E2 — exclusão mútua
 
 1. `make demo SCENARIO=e2`
-2. Resumo **naive**: *exclusão mútua violada*. Resumo **tom**: *exclusão mútua respeitada*, *pacotes: 168*. Diagrama [`e2/…-tom/spacetime.png`](resultados/e2/20261204-132210-tom/spacetime.png): os triângulos de entrada na região crítica não se sobrepõem.
+2. Resumo **sem ordenação**: *exclusão mútua violada*. Resumo **ordem total**: *exclusão mútua respeitada*, *pacotes: 168*. Diagrama [`e2/…-tom/spacetime.png`](resultados/e2/20261204-132210-tom/spacetime.png): os triângulos de entrada na região crítica não se sobrepõem.
 3. "O mesmo mecanismo resolve a exclusão mútua: os oito nós pedem a região crítica ao mesmo tempo e entram um por vez, na ordem dos relógios. Custa 3 vezes N menos um mensagens por entrada: 21 com 8 nós, 168 no total. Sem coordenação, vários entram juntos."
 4. §5.2, Nota 5.3 e Fig. 5.10, p. 264–266.
 

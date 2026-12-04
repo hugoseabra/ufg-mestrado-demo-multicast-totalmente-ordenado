@@ -7,7 +7,7 @@ Cada `make demo SCENARIO=<id>` grava uma pasta `<id>/<data-hora>-<modo>/` com `e
 | `tabela-intra-inter.md` | a tabela dos slides, com a fonte de cada número |
 | `latency-matrix.json` | latência de ida medida entre todos os pares (`make measure`) |
 | `latency-rows/` | medições brutas por nó |
-| `<id>/divergencia-*.json` | taxa de divergência do `naive` em N execuções (`make divergence`) |
+| `<id>/divergencia-*.json` | taxa de divergência sem ordenação em N execuções (`make divergence`) |
 
 Execuções de referência (as que valem para o vídeo e os slides; todas com "invariantes: ok"):
 
