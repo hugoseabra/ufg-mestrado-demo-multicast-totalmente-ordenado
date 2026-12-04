@@ -22,6 +22,7 @@ class NodeResult:
     max_queue: int
     fifo_held: int
     stopped: bool = False
+    queue: list[dict] = field(default_factory=list)  # hold-back queue left at the end (X5: stuck messages)
 
 
 @dataclass

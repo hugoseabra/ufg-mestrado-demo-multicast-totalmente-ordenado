@@ -127,5 +127,6 @@ class SimCluster:
                 max_queue=mw.max_queue,
                 fifo_held=mw.fifo_held,
                 stopped=m in self.stopped_at,
+                queue=mw.queue.snapshot(),
             )
         return RunResult(nodes=nodes, packets=self.net.packets, mode=self.mode, multicasts=self.multicasts)

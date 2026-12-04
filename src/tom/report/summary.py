@@ -90,6 +90,7 @@ def result_to_dict(result: RunResult) -> dict:
                 "max_queue": r.max_queue,
                 "fifo_held": r.fifo_held,
                 "stopped": r.stopped,
+                "queue": r.queue,
             }
             for n, r in result.nodes.items()
         },

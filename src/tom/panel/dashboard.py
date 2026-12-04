@@ -38,15 +38,19 @@ def _verdict(states: dict[int, dict]) -> str:
 
 
 def states_from_result(result: RunResult) -> dict[int, dict]:
-    """Turns a finished run into the per-node state dicts the panel renders."""
+    """Turns a finished run into the per-node state dicts the panel renders.
+
+    ``held`` is the number of packets the FIFO held back during the run, and ``queue`` what
+    was still waiting at the end (empty unless something blocked delivery, as in X5).
+    """
     return {
         n: {
             "node": n,
             "clock": max((e.clock for e in r.events), default=0),
             "arrivals": [list(k) for k in r.arrivals],
             "log": [list(k) for k in r.log],
-            "queue": [],
-            "held": 0,
+            "queue": list(r.queue),
+            "held": r.fifo_held,
             "balance": None if r.balance is None else str(r.balance),
             "stopped": r.stopped,
         }

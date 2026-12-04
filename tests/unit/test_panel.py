@@ -66,3 +66,14 @@ def test_replay_reconstructs_final_logs(tmp_path):
     frames = list(replay_states(run_dir / "events.jsonl"))
     last = frames[-1]
     assert all(last[n]["log"] == [list(k) for k in r.nodes[n].log] for n in r.nodes)
+
+
+def test_final_panel_shows_fifo_held_and_stuck_queue():
+    """X3b shows the held ACK; X5 shows the messages stuck after the failure."""
+    held = states_from_result(run_sim(load_scenario(ROOT / "x3b.yaml"), "tom"))
+    assert held[1]["held"] == 1
+    stuck = states_from_result(run_sim(load_scenario(ROOT / "x5.yaml"), "tom"))
+    assert len(stuck[1]["queue"]) == 2
+    assert stuck[1]["queue"][0]["missing_acks"] == [6]
+    out = text(render(stuck, None, compact=True))
+    assert "faltam 6" in out

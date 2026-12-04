@@ -180,6 +180,7 @@ def _collect(
             max_queue=s.get("max_queue", 0),
             fifo_held=s.get("fifo_held", 0),
             stopped=n in stopped,
+            queue=[q for q in s.get("queue", []) if isinstance(q, dict)],  # mutex nodes report another shape
         )
     return nodes, packets
 
