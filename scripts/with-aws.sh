@@ -33,7 +33,7 @@ if read_profile; then
   export AWS_SESSION_TOKEN="$profile_aws_session_token"
 elif [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then
   echo "with-aws: profile '$profile' has no complete key set in ~/.aws/credentials." >&2
-  echo "with-aws: paste the Learner Lab 'AWS CLI' block under [$profile] (see infra/README.md)." >&2
+  echo "with-aws: paste the Learner Lab 'AWS CLI' block under [$profile] (see docs/como-rodar.md, step C3)." >&2
   exit 1
 fi
 

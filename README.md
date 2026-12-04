@@ -21,7 +21,7 @@ Funciona porque os canais são FIFO: quando chega o ACK de Pk, tudo o que Pk man
 | --- | --- | --- |
 | Latência de ida | 0,45 ms | 30,1 ms entre regiões |
 | Divergência sem ordenação, 20 execuções | 0 % | 100 % |
-| Entrega com ordem total | 1,5 ms | 58 ms (inclusive no vizinho a < 1 ms) |
+| Entrega com ordem total | 1,5 ms | cerca de 60 ms, inclusive no vizinho a < 1 ms |
 | Pacotes por multicast | 12 = N·(N−1) | 56 = N·(N−1) |
 
 Tabela completa, com a fonte de cada número: [`docs/resultados/tabela-intra-inter.md`](docs/resultados/tabela-intra-inter.md).
@@ -61,23 +61,30 @@ Cada pasta tem um README explicando suas peças.
 
 ## Como rodar
 
-Requisitos: Python 3.12.
+O passo a passo completo, de um computador sem nada instalado até os 13 cenários rodando, está em **[`docs/como-rodar.md`](docs/como-rodar.md)**. São três caminhos:
+
+| Caminho | O que você precisa | O que você vê |
+| --- | --- | --- |
+| A. Só olhar | um navegador | as execuções na AWS já gravadas em [`docs/resultados/`](docs/resultados) |
+| B. No seu computador | Python 3.12, git e make | os 332 testes e os 13 cenários no simulador, com o mesmo painel do vídeo |
+| C. Na AWS | o caminho B, uma conta do AWS Academy Learner Lab, Terraform, Ansible e AWS CLI | os 13 cenários em 8 máquinas reais |
+
+O caminho B em quatro linhas:
 
 ```
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
-make test                      # unidade, cenários, 200 sementes aleatórias e integração local (~40 s)
-make lint                      # ruff e mypy
+make test                      # 332 testes, cerca de 40 s
 make demo-sim SCENARIO=x1      # um cenário no simulador, com o painel
 ```
-
-Na AWS (AWS Academy Learner Lab): passo a passo em [`infra/README.md`](infra/README.md). Em resumo: `make deploy`, `make measure`, `make demo SCENARIO=x1`, `make stop`.
 
 ## Documentos
 
 | Documento | Para quê |
 | --- | --- |
-| [`docs/roteiro-video.md`](docs/roteiro-video.md) | roteiro de gravação do vídeo, cenário por cenário |
+| [`docs/como-rodar.md`](docs/como-rodar.md) | como rodar o projeto de ponta a ponta: só olhar, no seu computador ou na AWS |
+| [`docs/roteiro-video.md`](docs/roteiro-video.md) | roteiro de gravação do vídeo: o que observar na tela em cada cenário |
+| [`infra/README.md`](infra/README.md) | como a infraestrutura na AWS é montada (Terraform e Ansible) |
 | [`docs/resultados/`](docs/resultados) | execuções na AWS, com eventos, resumos e diagramas espaço-tempo |
 | [`docs/superpowers/specs/`](docs/superpowers/specs) | design (decisões sobre o PRD) |
 | [`docs/superpowers/plans/`](docs/superpowers/plans) | plano de implementação |

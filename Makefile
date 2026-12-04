@@ -1,4 +1,4 @@
-# Totally ordered multicast demo — see README.md and infra/README.md.
+# Totally ordered multicast demo — how to run it end to end: docs/como-rodar.md.
 #
 # AWS targets read the Learner Lab credentials from the AWS CLI profile $(AWS_LAB_PROFILE)
 # through scripts/with-aws.sh; nothing is stored in the repository.
@@ -9,6 +9,7 @@ TOPOLOGY        ?= inter
 SCENARIO        ?= i1
 RUNS            ?= 20
 SSH_KEY         ?= ~/.ssh/tom-demo
+SIM_OUT         ?= resultados-sim
 # Video order (same as the slides): claims 1-2 (I1, X1, I2, X6), claim 3 (X2, X4), claim 4 (I4, I3, X3a, X3b, X5), extras (E1, E2).
 SCENARIOS       ?= i1 x1 i2 x6 x2 x4 i4 i3 x3a x3b x5 e1 e2
 
@@ -39,8 +40,8 @@ format:  ## apply ruff fixes and formatting
 	$(PYTHON) -m ruff check --fix src tests
 	$(PYTHON) -m ruff format src tests
 
-demo-sim:  ## rehearse a scenario in the simulator: make demo-sim SCENARIO=x1
-	$(PYTHON) -m tom.runner.cli demo $(SCENARIO) --target sim --panel
+demo-sim:  ## run a scenario in the simulator, same panel as on AWS (writes to $(SIM_OUT)/): make demo-sim SCENARIO=x1
+	$(PYTHON) -m tom.runner.cli demo $(SCENARIO) --target sim --panel --record --out $(SIM_OUT)
 
 # -- AWS (Learner Lab) --------------------------------------------------------------------
 check:  ## tools, SSH key and lab credentials

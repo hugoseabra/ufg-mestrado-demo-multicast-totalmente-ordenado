@@ -8,7 +8,7 @@ Leitura do painel (uma coluna por réplica): **relógio** é o relógio de Lampo
 
 ## Antes de gravar
 
-1. Learner Lab: *Start Lab*, copiar o bloco *AWS CLI* para `~/.aws/credentials` sob `[aws-lab-ufg]` ([`infra/README.md`](../infra/README.md), seção 2). A sessão do lab dura cerca de 4 h.
+1. Learner Lab: *Start Lab*, copiar o bloco *AWS CLI* para `~/.aws/credentials` sob `[aws-lab-ufg]` ([`como-rodar.md`](como-rodar.md), passo C3). A sessão do lab dura cerca de 4 h.
 2. No Terminal, na raiz do repositório:
    ```
    make wake      # liga as 8 instâncias, relê os IPs, reconfigura
@@ -16,7 +16,9 @@ Leitura do painel (uma coluna por réplica): **relógio** é o relógio de Lampo
    ```
 3. Terminal em tela cheia, fonte grande. O `make demo` já usa o modo de gravação (`--record`): colunas compactas para caber os 8 nós.
 
-Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
+Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>` (mesmo painel, tempos simulados).
+
+É a primeira vez neste computador? O passo a passo completo, da instalação ao `make deploy`, está em [`como-rodar.md`](como-rodar.md).
 
 Cada execução grava uma pasta nova em `docs/resultados/<cenário>/<data-hora>-<modo>/` (o comando imprime `gravado em …`). Os links de diagrama abaixo apontam para a execução de referência; na gravação, abra o `spacetime.png` da pasta que acabou de ser criada.
 

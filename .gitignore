@@ -9,3 +9,4 @@ infra/terraform/*.tfstate*
 infra/terraform/.terraform.lock.hcl
 infra/ansible/inventory.yml
 .idea/
+resultados-sim/
