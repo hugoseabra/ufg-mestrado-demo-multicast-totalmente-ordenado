@@ -63,3 +63,19 @@ def test_x5_intra_halt_blocks(fleet, tmp_path):
     r = run_remote(sc, "tom", fleet.inventory(), failure_hook=http_halt_hook(fleet.inventory()), **FAST)
     assert inv.check_expect(sc, "tom", r) == []
     assert all(len(r.nodes[i].log) == 1 for i in (1, 2, 3))
+
+
+def test_scenario_members_subset_of_fleet(fleet):
+    """An intra scenario (nodes 1-3 here) on a larger running fleet must not wait for the others."""
+    from tom.runner.scenario import Op, Scenario
+
+    for i in fleet.members:
+        fleet.start(i)
+    sc = Scenario(
+        id="sub", title="", topology="intra", modes=["tom"], workload=[Op(0, 1, {"op": "deposit", "amount": "1"})]
+    )
+    sc_members = [1, 2, 3]
+    r = run_remote(sc, "tom", {i: fleet.inventory()[i] for i in sc_members}, members=sc_members, **FAST)
+    assert inv.check_tom(r) == []
+    assert r.packets == 1 * (2 + 2 * 2)  # 3 nodes: MSG to 2 peers + 2 ACKs to 2 peers each
+    assert httpx.get(fleet.url(4, "/state")).json()["arrivals"] == []

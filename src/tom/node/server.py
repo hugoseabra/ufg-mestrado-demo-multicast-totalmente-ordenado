@@ -43,6 +43,7 @@ class ResetBody(BaseModel):
     initial_clock: int | None = None
     app: str | None = None
     shaper: dict | None = None
+    members: list[int] | None = None
 
 
 def make_shaper(sc: ShaperConfig) -> LinkShaper | None:
@@ -66,6 +67,7 @@ class NodeRuntime:
         self._timers: list[asyncio.TimerHandle] = []
         self._pending_ops: list[float] = []
         self.halted = False
+        self.members = cfg.members
         self._build()
 
     def _build(self) -> None:
@@ -75,11 +77,11 @@ class NodeRuntime:
         self.mw: Middleware | None = None
         self.mutex: Mutex | None = None
         if c.app == "mutex":
-            self.mutex = Mutex(c.node_id, c.members, coordinated=(c.mode == "tom"), initial_clock=c.initial_clock)
+            self.mutex = Mutex(c.node_id, self.members, coordinated=(c.mode == "tom"), initial_clock=c.initial_clock)
         else:
             self.mw = Middleware(
                 c.node_id,
-                c.members,
+                self.members,
                 cast(Mode, c.mode),
                 fifo=c.fifo,
                 initial_clock=c.initial_clock,
@@ -109,7 +111,9 @@ class NodeRuntime:
         for p in out.deliver:
             self.account.apply(p)
         for p in out.send:
-            self.transport.send_all(p)
+            for peer in self.members:  # only the run's group, not every configured peer
+                if peer != self.cfg.node_id:
+                    self.transport.send_to(peer, p)
         for dst, p in out.direct:
             self.transport.send_to(dst, p)
         if self.mutex is not None and any(e.kind == "CS_ENTER" for e in out.events):
@@ -156,6 +160,10 @@ class NodeRuntime:
             v = getattr(body, name)
             if v is not None:
                 setattr(self.cfg, name, v)
+        if body.members is not None:
+            if self.cfg.node_id not in body.members or not set(body.members) <= set(self.cfg.members):
+                raise HTTPException(400, f"members {body.members} must include this node and be configured peers")
+            self.members = sorted(body.members)
         if body.shaper is not None:
             self.cfg.shaper = ShaperConfig.from_dict(body.shaper)
         self.transport.set_shaper(make_shaper(self.cfg.shaper))

@@ -73,9 +73,15 @@ def http_halt_hook(inventory: dict[int, str]) -> Callable[[int, str], None]:
 
 
 def _reset_and_verify(
-    http: httpx.Client, sc: Scenario, mode: str, inventory: dict[int, str], implicit_ack: bool, shaper: dict
+    http: httpx.Client,
+    sc: Scenario,
+    mode: str,
+    inventory: dict[int, str],
+    implicit_ack: bool,
+    shaper: dict,
+    members: list[int],
 ) -> None:
-    for n in sc.members:
+    for n in members:
         body = {
             "mode": mode,
             "fifo": sc.fifo,
@@ -83,12 +89,13 @@ def _reset_and_verify(
             "initial_clock": sc.initial_clocks.get(n, 0),
             "app": sc.app,
             "shaper": shaper,
+            "members": members,
         }
         try:
             http.post(_base(inventory[n]) + "/reset", json=body).raise_for_status()
         except httpx.HTTPError as e:
             raise RemoteError(f"reset failed on node {n}: {e}") from e
-    states = {n: http.get(_base(inventory[n]) + "/state").json() for n in sc.members}
+    states = {n: http.get(_base(inventory[n]) + "/state").json() for n in members}
     verify_clean(states, sc.initial_clocks)
 
 
@@ -109,11 +116,12 @@ def _wait_idle(
     idle_s: float,
     cap_s: float,
     failure_hook: Callable[[int, str], None] | None,
+    members: list[int],
 ) -> None:
     """Fires scheduled failures (X5) and returns once no node produced events for idle_s."""
     last_op = t0 + max((o.at_ms for o in sc.workload), default=0) / 1000.0
     pending_failures = sorted(sc.failures, key=lambda f: f.at_ms)
-    counts = dict.fromkeys(sc.members, 0)
+    counts = dict.fromkeys(members, 0)
     last_change = time.time()
     deadline = time.time() + cap_s
     while time.time() < deadline:
@@ -123,7 +131,7 @@ def _wait_idle(
             if failure_hook is None:
                 raise RemoteError("scenario has failures but no failure_hook was given")
             failure_hook(f.node, f.action)
-        for n in sc.members:
+        for n in members:
             try:
                 c = len(http.get(_base(inventory[n]) + "/events", params={"since": counts[n]}).json())
             except httpx.HTTPError:
@@ -136,11 +144,13 @@ def _wait_idle(
         time.sleep(0.25)
 
 
-def _collect(http: httpx.Client, sc: Scenario, inventory: dict[int, str]) -> tuple[dict[int, NodeResult], int]:
+def _collect(
+    http: httpx.Client, sc: Scenario, inventory: dict[int, str], members: list[int]
+) -> tuple[dict[int, NodeResult], int]:
     nodes: dict[int, NodeResult] = {}
     packets = 0
     stopped = {f.node for f in sc.failures}
-    for n in sc.members:
+    for n in members:
         try:
             s = http.get(_base(inventory[n]) + "/state").json()
             ev = [Event.from_dict(e) for e in http.get(_base(inventory[n]) + "/events").json()]
@@ -171,18 +181,34 @@ def run_remote(
     idle_s: float = 5.0,
     cap_s: float = 120.0,
     failure_hook: Callable[[int, str], None] | None = None,
+    members: list[int] | None = None,
 ) -> RunResult:
-    """Reset + verify every node -> schedule each op at t0 + at_ms -> wait until idle -> collect."""
-    missing = [m for m in sc.members if m not in inventory]
+    """Resets and verifies every node, schedules each op at t0 + at_ms, waits until idle, collects.
+
+    Args:
+        sc: The scenario.
+        mode: ``naive`` or ``tom``.
+        inventory: ``node_id -> host`` of the running fleet (may hold more nodes than the scenario).
+        implicit_ack: Implicit ACK option (E1).
+        injection: Force link injection on or off; defaults to the scenario's ``aws_injection``.
+        lead_s: Seconds between scheduling and the first operation.
+        idle_s: Seconds without new events that end the run.
+        cap_s: Upper bound for the whole run.
+        failure_hook: Called as ``hook(node, action)`` at each scheduled failure (X5).
+        members: Group for this run; defaults to the scenario's topology. Nodes outside it are left
+            alone, so an intra scenario runs on the inter fleet without waiting for Oregon.
+    """
+    members = list(members or sc.members)
+    missing = [m for m in members if m not in inventory]
     if missing:
         raise RemoteError(f"inventory lacks nodes {missing}")
     injection = sc.aws_injection if injection is None else injection
     with httpx.Client(timeout=5.0) as http:
-        _reset_and_verify(http, sc, mode, inventory, implicit_ack, _shaper_for(sc, injection))
+        _reset_and_verify(http, sc, mode, inventory, implicit_ack, _shaper_for(sc, injection), members)
         t0 = time.time() + lead_s
         _schedule_all(http, sc, inventory, t0)
-        _wait_idle(http, sc, inventory, t0, idle_s, cap_s, failure_hook)
-        nodes, packets = _collect(http, sc, inventory)
+        _wait_idle(http, sc, inventory, t0, idle_s, cap_s, failure_hook, members)
+        nodes, packets = _collect(http, sc, inventory, members)
     meta = {"scenario": sc.id, "implicit_ack": implicit_ack, "injection": injection, "target": "aws", "t0": t0}
     return RunResult(nodes=nodes, packets=packets, mode=mode, multicasts=len(sc.workload), meta=meta)
 
