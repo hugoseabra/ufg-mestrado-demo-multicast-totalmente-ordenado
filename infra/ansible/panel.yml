@@ -7,11 +7,17 @@
       ansible.builtin.dnf:
         name: [python3.12, python3.12-pip]
         state: present
-    - name: Virtualenv with tom[panel]
+    - name: Virtualenv with tom[panel] and its dependencies
       ansible.builtin.pip:
         name: "{{ repo_dir }}[panel]"
         virtualenv: /opt/tom-venv
         virtualenv_command: python3.12 -m venv
+    - name: Reinstall tom from the cloned tag (same version number, new code)
+      ansible.builtin.pip:
+        name: "{{ repo_dir }}"
+        virtualenv: /opt/tom-venv
+        extra_args: --force-reinstall --no-deps
+      changed_when: true
     - name: Inventory for the runner (control API addresses)
       ansible.builtin.copy:
         src: inventory.yml

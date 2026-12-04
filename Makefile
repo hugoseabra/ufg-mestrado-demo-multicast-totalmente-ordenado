@@ -4,7 +4,7 @@
 # through scripts/with-aws.sh; nothing is stored in the repository.
 PYTHON          ?= python3
 AWS_LAB_PROFILE ?= aws-lab-ufg
-REF             ?= v0.1.1
+REF             ?= v0.1.2
 TOPOLOGY        ?= inter
 SCENARIO        ?= i1
 SSH_KEY         ?= ~/.ssh/tom-demo
@@ -15,10 +15,10 @@ TF        := $(WITH_AWS) terraform -chdir=infra/terraform
 PLAYBOOK  := cd infra/ansible && ansible-playbook
 INVENTORY := infra/ansible/inventory.yml
 VA_A       = $$($(PYTHON) -c "import yaml;print(yaml.safe_load(open('$(INVENTORY)'))['all']['children']['nodes']['hosts']['va-a']['ansible_host'])")
-SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no ec2-user@$(VA_A)
+SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR ec2-user@$(VA_A)
 IDS        = $(TF) output -json instance_ids | $(PYTHON) -c "import json,sys;print(' '.join(json.load(sys.stdin)['$(1)']))"
 
-.PHONY: help test lint format demo-sim check keys deploy wake health measure demo stop destroy
+.PHONY: help test lint format demo-sim check keys deploy wake update health measure demo stop destroy
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -68,6 +68,11 @@ wake: check  ## after a lab restart: start the instances, re-read IPs, rewrite i
 	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 	$(MAKE) health
 
+update:  ## install a new tag on the running fleet: git push origin v0.1.x && make update REF=v0.1.x
+	$(PLAYBOOK) site.yml -e repo_ref=$(REF) -e topology=$(TOPOLOGY) -e rebuild=true
+	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
+	$(MAKE) health
+
 health:  ## GET /health on every node, from va-a
 	$(SSH) "cd /opt/tom && /opt/tom-venv/bin/python -c \"import httpx; from tom.runner.aws_target import load_inventory, _base; [print(n, httpx.get(_base(h)+'/health', timeout=3).status_code) for n, h in sorted(load_inventory('infra/ansible/inventory.yml').items())]\""
 
@@ -76,7 +81,7 @@ measure:  ## latency matrix -> docs/resultados/latency-matrix.json
 
 demo:  ## run a scenario on AWS with the panel: make demo SCENARIO=x1
 	$(SSH) -t "cd /opt/tom && /opt/tom-venv/bin/python -m tom.runner.cli demo $(SCENARIO) --target aws --panel --record --inventory infra/ansible/inventory.yml --out docs/resultados"
-	rsync -az -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
+	rsync -az -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
 
 stop:  ## stop the instances (no Elastic IP: nothing billed for addresses while stopped)
 	$(WITH_AWS) aws ec2 stop-instances --region us-east-1 --instance-ids $$($(call IDS,us-east-1)) >/dev/null

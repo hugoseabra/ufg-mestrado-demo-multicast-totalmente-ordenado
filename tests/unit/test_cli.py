@@ -28,3 +28,13 @@ def test_defaults_are_relative_to_working_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert main(["demo", "i3", "--target", "sim"]) == 0
     assert any((tmp_path / "docs" / "resultados" / "i3").iterdir())
+
+
+def test_http_client_logs_are_quiet(tmp_path):
+    """The video shows the panel, not one 'HTTP Request: GET ...' line per poll."""
+    import logging
+
+    logging.getLogger().setLevel(logging.INFO)  # as on va-a, where basicConfig sets INFO
+    main(["demo", "i3", "--target", "sim", "--out", str(tmp_path), "--scenarios", str(ROOT / "scenarios")])
+    assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
+    assert logging.getLogger("httpcore").getEffectiveLevel() >= logging.WARNING

@@ -24,12 +24,15 @@ def run(tmp_path, env_extra, cmd):
     fake.write_text(FAKE_AWS)
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "HOME": str(tmp_path), **env_extra}
-    return subprocess.run([str(SCRIPT), *cmd], env=env, capture_output=True, text=True)
+    return subprocess.run([str(SCRIPT), *cmd], env=env, capture_output=True, text=True, check=False)
 
 
 def test_exports_profile_credentials_and_drops_aws_profile(tmp_path):
-    r = run(tmp_path, {"AWS_LAB_PROFILE": "lab-x", "AWS_PROFILE": "sso-thing", "TF_VAR_operator_cidr": "1.2.3.4/32"},
-            ["env"])
+    r = run(
+        tmp_path,
+        {"AWS_LAB_PROFILE": "lab-x", "AWS_PROFILE": "sso-thing", "TF_VAR_operator_cidr": "1.2.3.4/32"},
+        ["env"],
+    )
     assert r.returncode == 0, r.stderr
     env = dict(line.split("=", 1) for line in r.stdout.splitlines() if "=" in line)
     assert env["AWS_ACCESS_KEY_ID"] == "AKIAFAKE"
@@ -43,7 +46,8 @@ def test_exports_profile_credentials_and_drops_aws_profile(tmp_path):
 def test_missing_profile_fails_without_leaking(tmp_path):
     r = run(tmp_path, {"AWS_LAB_PROFILE": "nope", "TF_VAR_operator_cidr": "1.2.3.4/32"}, ["true"])
     assert r.returncode != 0
-    assert "nope" in r.stderr and "secretfake" not in r.stderr + r.stdout
+    assert "nope" in r.stderr
+    assert "secretfake" not in r.stderr + r.stdout
 
 
 def test_profile_wins_over_stale_exported_keys(tmp_path):

@@ -51,7 +51,7 @@ make deploy
 
 Etapas: `make check` → `terraform apply` (8 instâncias, 2 pares de chave, 2 grupos de segurança, 4 regras, o inventário em `infra/ansible/inventory.yml`) → `site.yml` (espera o SSH, instala Docker e git, confere o NTP com diferença < 5 ms, clona a tag `REF`, gera a imagem e sobe o serviço `tom-node`) → `panel.yml` (runner e painel em `va-a`) → `make health`.
 
-O código nas máquinas é sempre o de uma **tag** do repositório público (`REF`, padrão no Makefile). Para implantar uma versão nova: crie e envie a tag (`git tag v0.1.2 && git push origin v0.1.2`) e rode `make deploy REF=v0.1.2`.
+O código nas máquinas é sempre o de uma **tag** do repositório público (`REF`, padrão no Makefile). Para trocar a versão numa frota já no ar: crie e envie a tag (`git tag v0.1.3 && git push origin v0.1.3`) e rode `make update REF=v0.1.3` (reclona, refaz a imagem, reinicia os nós e reinstala o runner em `va-a`).
 
 Regras de rede: porta 7000 (protocolo) aberta só entre os 8 nós; 7100 (API de controle) só para `va-a`, onde rodam o runner e o painel; 22 só para o seu IP.
 

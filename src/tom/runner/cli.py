@@ -64,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--record", action="store_true", help="recording mode: compact columns for full-screen video")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    for noisy in ("httpx", "httpcore"):  # one line per HTTP poll would bury the panel in the video
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     if args.cmd == "demo":
         return demo(args)
     return 1
