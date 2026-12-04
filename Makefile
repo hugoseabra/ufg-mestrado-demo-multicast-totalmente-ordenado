@@ -1,20 +1,30 @@
-# Totally ordered multicast demo. AWS targets need Learner Lab credentials exported in the shell
-# (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN) — never stored in the repo.
-PYTHON    ?= python
-TF        := terraform -chdir=infra/terraform
-ANSIBLE   := cd infra/ansible && ansible-playbook
+# Totally ordered multicast demo — see README.md and infra/README.md.
+#
+# AWS targets read the Learner Lab credentials from the AWS CLI profile $(AWS_LAB_PROFILE)
+# through scripts/with-aws.sh; nothing is stored in the repository.
+PYTHON          ?= python3
+AWS_LAB_PROFILE ?= aws-lab-ufg
+REF             ?= v0.1.1
+TOPOLOGY        ?= inter
+SCENARIO        ?= i1
+SSH_KEY         ?= ~/.ssh/tom-demo
+
+export AWS_LAB_PROFILE
+WITH_AWS  := ./scripts/with-aws.sh
+TF        := $(WITH_AWS) terraform -chdir=infra/terraform
+PLAYBOOK  := cd infra/ansible && ansible-playbook
 INVENTORY := infra/ansible/inventory.yml
-TOPOLOGY  ?= inter
-SCENARIO  ?= i1
-REF       ?= v0.1.1
-SSH_KEY   ?= ~/.ssh/tom-demo
 VA_A       = $$($(PYTHON) -c "import yaml;print(yaml.safe_load(open('$(INVENTORY)'))['all']['children']['nodes']['hosts']['va-a']['ansible_host'])")
 SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no ec2-user@$(VA_A)
 IDS        = $(TF) output -json instance_ids | $(PYTHON) -c "import json,sys;print(' '.join(json.load(sys.stdin)['$(1)']))"
 
-.PHONY: test lint format deploy wake measure demo demo-sim stop destroy health
+.PHONY: help test lint format demo-sim check keys deploy wake health measure demo stop destroy
 
-test:
+help:  ## list the targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
+
+# -- local --------------------------------------------------------------------------------
+test:  ## unit, scenario, property and local integration tests
 	$(PYTHON) -m pytest -q
 
 lint:  ## ruff (lint + format check) and mypy
@@ -22,47 +32,55 @@ lint:  ## ruff (lint + format check) and mypy
 	$(PYTHON) -m ruff format --check src tests
 	$(PYTHON) -m mypy
 
-format:
+format:  ## apply ruff fixes and formatting
 	$(PYTHON) -m ruff check --fix src tests
 	$(PYTHON) -m ruff format src tests
 
-demo-sim:  ## run a scenario in the simulator: make demo-sim SCENARIO=x1
+demo-sim:  ## rehearse a scenario in the simulator: make demo-sim SCENARIO=x1
 	$(PYTHON) -m tom.runner.cli demo $(SCENARIO) --target sim --panel
 
-deploy:  ## create the 8 instances and configure them
-	$(TF) init -upgrade
+# -- AWS (Learner Lab) --------------------------------------------------------------------
+check:  ## tools, SSH key and lab credentials
+	@for t in terraform ansible-playbook aws rsync ssh; do command -v $$t >/dev/null || { echo "missing: $$t"; exit 1; }; done
+	@$(PYTHON) -c "import yaml" || { echo "missing: PyYAML for $(PYTHON) (pip3 install pyyaml)"; exit 1; }
+	@test -f $(SSH_KEY) || { echo "missing SSH key $(SSH_KEY): run make keys"; exit 1; }
+	@$(WITH_AWS) aws sts get-caller-identity --query Arn --output text
+	@echo "ok: tools, key and credentials for profile $(AWS_LAB_PROFILE)"
+
+keys:  ## create the SSH key used by Terraform and Ansible (once)
+	@test -f $(SSH_KEY) || ssh-keygen -t ed25519 -f $(SSH_KEY) -N "" -C tom-demo
+
+deploy: check  ## create the 8 instances and configure them (tag $(REF))
+	$(TF) init -input=false
 	$(TF) apply -auto-approve
-	sleep 30
-	$(ANSIBLE) site.yml -e repo_ref=$(REF) -e topology=$(TOPOLOGY)
-	$(ANSIBLE) panel.yml -e repo_ref=$(REF)
+	$(PLAYBOOK) site.yml -e repo_ref=$(REF) -e topology=$(TOPOLOGY)
+	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 	$(MAKE) health
 
-wake:  ## start stopped instances, re-read the IPs, rewrite inventory and peers
-	aws ec2 start-instances --region us-east-1 --instance-ids $$($(call IDS,us-east-1)) >/dev/null
-	aws ec2 start-instances --region us-west-2 --instance-ids $$($(call IDS,us-west-2)) >/dev/null
-	aws ec2 wait instance-running --region us-east-1 --instance-ids $$($(call IDS,us-east-1))
-	aws ec2 wait instance-running --region us-west-2 --instance-ids $$($(call IDS,us-west-2))
+wake: check  ## after a lab restart: start the instances, re-read IPs, rewrite inventory and peers
+	$(WITH_AWS) aws ec2 start-instances --region us-east-1 --instance-ids $$($(call IDS,us-east-1)) >/dev/null
+	$(WITH_AWS) aws ec2 start-instances --region us-west-2 --instance-ids $$($(call IDS,us-west-2)) >/dev/null
+	$(WITH_AWS) aws ec2 wait instance-running --region us-east-1 --instance-ids $$($(call IDS,us-east-1))
+	$(WITH_AWS) aws ec2 wait instance-running --region us-west-2 --instance-ids $$($(call IDS,us-west-2))
 	$(TF) apply -refresh-only -auto-approve
 	$(TF) apply -auto-approve
-	sleep 20
-	$(ANSIBLE) site.yml -e repo_ref=$(REF) -e topology=$(TOPOLOGY)
-	$(ANSIBLE) topology.yml -e topology=$(TOPOLOGY)
-	$(ANSIBLE) panel.yml -e repo_ref=$(REF)
+	$(PLAYBOOK) site.yml -e repo_ref=$(REF) -e topology=$(TOPOLOGY)
+	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 	$(MAKE) health
 
-health:  ## GET /health on every running node, from va-a
-	$(SSH) "cd /opt/tom && /opt/tom-venv/bin/python -c \"import httpx; from tom.runner.aws_target import load_inventory, _base; [print(n, httpx.get(_base(h)+'/health', timeout=3).status_code) for n, h in sorted(load_inventory('infra/ansible/inventory.yml').items())]\"" || true
+health:  ## GET /health on every node, from va-a
+	$(SSH) "cd /opt/tom && /opt/tom-venv/bin/python -c \"import httpx; from tom.runner.aws_target import load_inventory, _base; [print(n, httpx.get(_base(h)+'/health', timeout=3).status_code) for n, h in sorted(load_inventory('infra/ansible/inventory.yml').items())]\""
 
 measure:  ## latency matrix -> docs/resultados/latency-matrix.json
-	$(ANSIBLE) measure.yml
+	$(PLAYBOOK) measure.yml
 
-demo:  ## make demo SCENARIO=x1 — runs on va-a with the panel, brings the results back
+demo:  ## run a scenario on AWS with the panel: make demo SCENARIO=x1
 	$(SSH) -t "cd /opt/tom && /opt/tom-venv/bin/python -m tom.runner.cli demo $(SCENARIO) --target aws --panel --record --inventory infra/ansible/inventory.yml --out docs/resultados"
 	rsync -az -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
 
-stop:  ## stop the instances (keeps them; no Elastic IP to pay for)
-	aws ec2 stop-instances --region us-east-1 --instance-ids $$($(call IDS,us-east-1)) >/dev/null
-	aws ec2 stop-instances --region us-west-2 --instance-ids $$($(call IDS,us-west-2)) >/dev/null
+stop:  ## stop the instances (no Elastic IP: nothing billed for addresses while stopped)
+	$(WITH_AWS) aws ec2 stop-instances --region us-east-1 --instance-ids $$($(call IDS,us-east-1)) >/dev/null
+	$(WITH_AWS) aws ec2 stop-instances --region us-west-2 --instance-ids $$($(call IDS,us-west-2)) >/dev/null
 
-destroy:
+destroy:  ## delete everything
 	$(TF) destroy -auto-approve

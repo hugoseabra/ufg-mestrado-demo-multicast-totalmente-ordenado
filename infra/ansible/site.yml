@@ -2,6 +2,13 @@
 - name: Configure every replica
   hosts: nodes
   become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Wait until SSH answers (fresh instances take a minute to boot)
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+    - name: Gather facts
+      ansible.builtin.setup:
   vars:
     node_active: "{{ topology == 'inter' or region == 'us-east-1' }}"
   roles:

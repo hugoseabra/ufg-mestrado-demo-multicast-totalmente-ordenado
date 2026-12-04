@@ -25,6 +25,6 @@
         results_dir: "{{ playbook_dir }}/../../docs/resultados"
       ansible.builtin.shell:
         cmd: >-
-          python -m tom.net.probe merge {{ results_dir }}/latency-rows/row-*.json
+          PYTHONPATH={{ playbook_dir }}/../../src python3 -m tom.net.probe merge {{ results_dir }}/latency-rows/row-*.json
           --out {{ results_dir }}/latency-matrix.json
       changed_when: true
