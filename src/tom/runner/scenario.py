@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from tom.linkmap import LinkMap
 
 TOPOLOGIES = {"intra": [1, 2, 3, 4], "four": [1, 2, 3, 4], "inter": [1, 2, 3, 4, 5, 6, 7, 8]}
 
@@ -19,17 +23,6 @@ class Op:
     payload: dict
 
 
-@dataclass
-class NetSpec:
-    """Simulated network (and AWS injection) settings of a scenario."""
-
-    seed: int = 0
-    jitter_ms: float = 0.0
-    reorder: bool = False
-    overrides: dict[tuple[int, int], float] = field(default_factory=dict)
-    first_packet_delay: dict[tuple[int, int], float] = field(default_factory=dict)
-
-
 @dataclass(frozen=True)
 class Failure:
     """A node that stops at ``at_ms`` (X5)."""
@@ -39,23 +32,39 @@ class Failure:
     action: str = "stop"
 
 
-@dataclass
-class Scenario:
-    """A scenario of the catalog (PRD §7), loaded from ``scenarios/<id>.yaml``."""
+class NetSpec(BaseModel):
+    """Simulated network (and AWS injection) settings of a scenario."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    seed: int = 0
+    jitter_ms: float = 0.0
+    reorder: bool = False
+    overrides: LinkMap = Field(default_factory=dict)
+    first_packet_delay: LinkMap = Field(default_factory=dict)
+
+
+class Scenario(BaseModel):
+    """A scenario of the catalog (PRD §7), loaded from ``scenarios/<id>.yaml``.
+
+    Unknown keys are rejected, so a typo in a YAML file fails loudly instead of being ignored.
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     id: str
     title: str
-    topology: str
-    modes: list[str]
+    topology: Literal["intra", "four", "inter"]
+    modes: list[Literal["naive", "tom"]]
     fifo: bool = True
-    implicit_ack: list[bool] = field(default_factory=lambda: [False])
-    app: str = "account"
-    initial_clocks: dict[int, int] = field(default_factory=dict)
-    workload: list[Op] = field(default_factory=list)
+    implicit_ack: list[bool] = Field(default_factory=lambda: [False])
+    app: Literal["account", "mutex"] = "account"
+    initial_clocks: dict[int, int] = Field(default_factory=dict)
+    workload: list[Op] = Field(default_factory=list)
     network: NetSpec | None = None
     aws_injection: bool = False
-    failures: list[Failure] = field(default_factory=list)
-    expect: dict = field(default_factory=dict)
+    failures: list[Failure] = Field(default_factory=list)
+    expect: dict = Field(default_factory=dict)
     book: str = ""
 
     @property
@@ -83,39 +92,16 @@ def _burst(spec: dict, members: list[int]) -> list[Op]:
 
 
 def load_scenario(path: str | Path) -> Scenario:
-    """Reads a scenario YAML, expanding ``burst`` blocks into operations."""
-    d = yaml.safe_load(Path(path).read_text())
-    topology = d["topology"]
-    members = TOPOLOGIES[topology]
-    workload = [Op(float(w["at_ms"]), int(w["node"]), _payload(w["op"])) for w in d.get("workload", [])]
-    if "burst" in d:
-        workload += _burst(d["burst"], members)
-    net = None
-    if "network" in d:
-        n = d["network"]
-        net = NetSpec(
-            seed=int(n.get("seed", 0)),
-            jitter_ms=float(n.get("jitter_ms", 0.0)),
-            reorder=bool(n.get("reorder", False)),
-            overrides={(int(o["src"]), int(o["dst"])): float(o["ms"]) for o in n.get("overrides", [])},
-            first_packet_delay={
-                (int(o["src"]), int(o["dst"])): float(o["ms"]) for o in n.get("first_packet_delay", [])
-            },
-        )
+    """Reads and validates a scenario YAML, expanding ``workload`` and ``burst`` into operations."""
+    d = dict(yaml.safe_load(Path(path).read_text()))
+    raw_workload = d.pop("workload", None) or []
+    burst = d.pop("burst", None)
     implicit = d.get("implicit_ack", [False])
-    return Scenario(
-        id=d["id"],
-        title=d["title"],
-        topology=topology,
-        modes=list(d.get("modes", ["naive", "tom"])),
-        fifo=bool(d.get("fifo", True)),
-        implicit_ack=implicit if isinstance(implicit, list) else [bool(implicit)],
-        app=d.get("app", "account"),
-        initial_clocks={int(k): int(v) for k, v in (d.get("initial_clocks") or {}).items()},
-        workload=sorted(workload, key=lambda o: (o.at_ms, o.node)),
-        network=net,
-        aws_injection=bool(d.get("aws_injection", False)),
-        failures=[Failure(float(f["at_ms"]), int(f["node"]), f.get("action", "stop")) for f in d.get("failures", [])],
-        expect=d.get("expect", {}),
-        book=d.get("book", ""),
-    )
+    if not isinstance(implicit, list):
+        d["implicit_ack"] = [bool(implicit)]
+    sc = Scenario.model_validate(d)
+    workload = [Op(float(w["at_ms"]), int(w["node"]), _payload(w["op"])) for w in raw_workload]
+    if burst:
+        workload += _burst(burst, sc.members)
+    sc.workload = sorted(workload, key=lambda o: (o.at_ms, o.node))
+    return sc

@@ -9,7 +9,7 @@ import argparse
 import asyncio
 import logging
 import time
-from typing import cast
+from typing import Literal, cast
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -43,11 +43,11 @@ class HaltBody(BaseModel):
 class ResetBody(BaseModel):
     """Body of ``POST /reset``: settings to change; omitted fields keep their value."""
 
-    mode: str | None = None
+    mode: Literal["naive", "tom"] | None = None
     fifo: bool | None = None
     implicit_ack: bool | None = None
     initial_clock: int | None = None
-    app: str | None = None
+    app: Literal["account", "mutex"] | None = None
     shaper: dict | None = None
     members: list[int] | None = None
 

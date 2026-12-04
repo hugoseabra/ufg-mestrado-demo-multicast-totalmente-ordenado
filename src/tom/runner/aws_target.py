@@ -54,21 +54,8 @@ def _shaper_for(sc: Scenario, injection: bool, seed: int | None = None) -> dict:
         return {"enabled": False}
     net = sc.network or NetSpec(seed=0, jitter_ms=20.0)
     if seed is not None:
-        net = NetSpec(
-            seed=seed,
-            jitter_ms=net.jitter_ms,
-            reorder=net.reorder,
-            overrides=net.overrides,
-            first_packet_delay=net.first_packet_delay,
-        )
-    return {
-        "enabled": True,
-        "seed": net.seed,
-        "jitter_ms": net.jitter_ms,
-        "reorder": net.reorder,
-        "overrides": {f"{a}->{b}": ms for (a, b), ms in net.overrides.items()},
-        "first_packet_delay": {f"{a}->{b}": ms for (a, b), ms in net.first_packet_delay.items()},
-    }
+        net = net.model_copy(update={"seed": seed})
+    return {"enabled": True, **net.model_dump()}
 
 
 FailureHook = Callable[[int, str, float], None]
