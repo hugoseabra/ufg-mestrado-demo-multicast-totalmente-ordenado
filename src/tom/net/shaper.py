@@ -49,6 +49,8 @@ class LinkShaper:
         jitter_ms: Extra uniform delay in ``[0, jitter_ms]``.
         reorder: Extra per-packet delay (up to 3x the base) that breaks order inside a link.
         overrides: Base delays that replace ``base_ms`` for given pairs (I4, X4).
+        first_packet_delay: Extra delay for the first packet only of given links (X3a/X3b): the
+            next packet on that link (e.g. an ACK) overtakes it, deterministically.
     """
 
     def __init__(
@@ -58,12 +60,15 @@ class LinkShaper:
         jitter_ms: float = 0.0,
         reorder: bool = False,
         overrides: Matrix | None = None,
+        first_packet_delay: Matrix | None = None,
     ) -> None:
         self.seed = seed
         self.base_ms = dict(base_ms)
         self.jitter_ms = jitter_ms
         self.reorder = reorder
         self.overrides = dict(overrides or {})
+        self.first_packet_delay = dict(first_packet_delay or {})
+        self._sent: dict[tuple[int, int], int] = {}
         self._rng = random.Random(seed)
 
     def base(self, src: int, dst: int) -> float:
@@ -75,6 +80,10 @@ class LinkShaper:
     def delay(self, src: int, dst: int) -> float:
         """Draws the delay of the next packet on a link, in ms."""
         d = self.base(src, dst)
+        n = self._sent.get((src, dst), 0)
+        self._sent[(src, dst)] = n + 1
+        if n == 0:
+            d += self.first_packet_delay.get((src, dst), 0.0)
         if self.jitter_ms:
             d += self._rng.uniform(0.0, self.jitter_ms)
         if self.reorder:

@@ -11,13 +11,25 @@ from tom.runner import invariants as inv
 from tom.runner.metrics import RunResult, converged, delivery_latency_ms, packets_per_multicast
 
 
+def _verdict(result: RunResult, scenario) -> str:
+    """Convergence for the account; whether mutual exclusion held for the mutex (E2)."""
+    if scenario.app == "mutex":
+        return "exclusão mútua violada" if inv.mutex_safety(result) else "exclusão mútua respeitada"
+    return "convergiram" if converged(result) else "divergiram"
+
+
 def summary_text(result: RunResult, scenario) -> str:
     """Human-readable summary of a run, in Portuguese, ending with the invariant verdict."""
     lines = [
         f"cenário: {scenario.id} — {scenario.title}",
         f"modo: {result.mode}" + (" (ACK implícito)" if result.meta.get("implicit_ack") else ""),
         f"alvo: {result.meta.get('target', 'sim')}" + (" com injeção" if result.meta.get("injection") else ""),
-        f"resultado: {'convergiram' if converged(result) else 'divergiram'}",
+        f"resultado: {_verdict(result, scenario)}",
+        *(
+            [f"tentativa: {result.meta['attempt']} (semente {result.meta.get('seed', '-')})"]
+            if "attempt" in result.meta
+            else []
+        ),
         f"pacotes: {result.packets}; multicasts: {result.multicasts}; "
         f"pacotes por multicast: {packets_per_multicast(result):.1f}",
         f"fila máxima: {max((n.max_queue for n in result.nodes.values()), default=0)}",

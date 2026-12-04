@@ -1,20 +1,21 @@
 id: x3b
-title: Same network and seed; middleware FIFO on
+title: Same network; middleware FIFO on
 book: "§5.2, p. 263-264 (FIFO channels assumed); §8.4, p. 524-527"
 topology: inter
 modes: [tom]
 fifo: true
 aws_injection: true
-network: {seed: 7, jitter_ms: 5, reorder: true}
+# Deterministic reordering: the first packet or-a sends to va-a (m5) is held 300 ms, so the next
+# one on that link (or-a's ACK for m1) overtakes it. m1 carries a larger timestamp than m5
+# (va-a starts at clock 5), so in the total order m5 comes first.
+network:
+  seed: 0
+  first_packet_delay:
+    - {src: 5, dst: 1, ms: 300}
+initial_clocks: {1: 5}
 workload:
-  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
-  - {at_ms: 2, node: 1, op: {type: interest, percent: "1"}}
-  - {at_ms: 4, node: 1, op: {type: deposit, amount: "10.00"}}
-  - {at_ms: 0, node: 5, op: {type: interest, percent: "2"}}
-  - {at_ms: 2, node: 5, op: {type: deposit, amount: "20.00"}}
-  - {at_ms: 4, node: 5, op: {type: interest, percent: "3"}}
-  - {at_ms: 1, node: 3, op: {type: deposit, amount: "30.00"}}
-  - {at_ms: 1, node: 7, op: {type: interest, percent: "1"}}
+  - {at_ms: 0, node: 5, op: {type: deposit, amount: "100.00"}}    # m5, key (1, 5)
+  - {at_ms: 50, node: 1, op: {type: interest, percent: "1"}}      # m1, key (6, 1)
 expect:
   tom:
-    fifo_held_min: 1
+    fifo_held_min: 1          # va-a holds or-a's ACK until m5 arrives

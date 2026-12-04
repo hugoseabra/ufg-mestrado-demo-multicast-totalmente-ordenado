@@ -226,6 +226,16 @@ def check_expect(sc, mode: str, r: RunResult) -> list[str]:
         got_ms = latency_ms(r, key, item["at"])
         if abs(got_ms - item["ms"]) > item.get("tol", 5):
             out.append(f"latency {item['from']}->{item['at']} = {got_ms:.1f} ms, expected ~{item['ms']}")
+    for item in exp.pop("latency_ratio", []):
+        # Relations instead of absolute ms: they hold for the simulator and for any real network.
+        origin = r.nodes[item["from"]]
+        key = next(k for k in origin.log if k[1] == item["from"])
+        ratio = latency_ms(r, key, item["at"]) / latency_ms(r, key, item["over_at"])
+        if not item.get("min", 0.0) <= ratio <= item.get("max", float("inf")):
+            out.append(
+                f"latency {item['from']}->{item['at']} / {item['from']}->{item['over_at']} = {ratio:.2f}, "
+                f"expected in [{item.get('min', 0.0)}, {item.get('max', 'inf')}]"
+            )
     for k in exp:
         out.append(f"unknown expect key {k!r}")
     return out

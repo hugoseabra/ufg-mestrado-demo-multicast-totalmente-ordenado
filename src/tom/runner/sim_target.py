@@ -24,6 +24,7 @@ def make_shaper(sc: Scenario, seed: int | None = None, overrides=None, matrix=No
         jitter_ms=net.jitter_ms,
         reorder=net.reorder,
         overrides=net.overrides if overrides is None else overrides,
+        first_packet_delay=net.first_packet_delay,
     )
 
 

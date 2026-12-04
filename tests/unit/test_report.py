@@ -52,3 +52,12 @@ def test_png_written(tmp_path):
     lines = (out / "events.jsonl").read_text().splitlines()
     assert json.loads(lines[0])["kind"] == "SEND"
     assert "invariantes: ok" in (out / "summary.txt").read_text()
+
+
+def test_mutex_summary_reports_mutual_exclusion_not_convergence():
+    sc = load_scenario(ROOT / "e2.yaml")
+    tom = summary_text(run_sim(sc, "tom"), sc)
+    naive = summary_text(run_sim(sc, "naive"), sc)
+    assert "resultado: exclusão mútua respeitada" in tom
+    assert "resultado: exclusão mútua violada" in naive
+    assert "convergiram" not in tom and "divergiram" not in naive

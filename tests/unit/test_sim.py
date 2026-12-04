@@ -82,3 +82,20 @@ def test_stopped_node_neither_sends_nor_receives():
     r = c.run()
     assert r.nodes[3].log == []
     assert r.nodes[2].log == r.nodes[1].log == [(1, 1)]
+
+
+def test_first_packet_delay_only_hits_the_first_packet_of_a_link():
+    s = LinkShaper(seed=0, base_ms=INTER_MS, first_packet_delay={(5, 1): 300})
+    assert s.delay(5, 1) == 335  # first packet on 5->1: base + 300
+    assert s.delay(5, 1) == 35  # the next one is not delayed
+    assert s.delay(5, 6) == 1  # other links untouched
+
+
+def test_first_packet_delay_lets_the_ack_overtake_the_message():
+    net = SimNetwork(LinkShaper(seed=0, base_ms=INTER_MS, first_packet_delay={(5, 1): 300}))
+    seen = []
+    net.register(1, lambda p: seen.append(p.seq))
+    for seq in (0, 1):
+        net.send(5, 1, Packet(sender=5, seq=seq, ts=seq + 1, kind="MSG"))
+    net.run_until_idle()
+    assert seen == [1, 0]

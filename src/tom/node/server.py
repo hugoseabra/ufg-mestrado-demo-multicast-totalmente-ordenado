@@ -34,6 +34,12 @@ class ScheduleBody(BaseModel):
     payload: dict
 
 
+class HaltBody(BaseModel):
+    """Body of ``POST /halt``: crash-stop now (empty) or at an exact wall-clock instant."""
+
+    at_wall: float | None = None
+
+
 class ResetBody(BaseModel):
     """Body of ``POST /reset``: settings to change; omitted fields keep their value."""
 
@@ -51,7 +57,14 @@ def make_shaper(sc: ShaperConfig) -> LinkShaper | None:
     if not sc.enabled:
         return None
     # On EC2 the real network is the base; the shaper only adds injected delay.
-    return LinkShaper(seed=sc.seed, base_ms={}, jitter_ms=sc.jitter_ms, reorder=sc.reorder, overrides=sc.overrides)
+    return LinkShaper(
+        seed=sc.seed,
+        base_ms={},
+        jitter_ms=sc.jitter_ms,
+        reorder=sc.reorder,
+        overrides=sc.overrides,
+        first_packet_delay=sc.first_packet_delay,
+    )
 
 
 class NodeRuntime:
@@ -177,6 +190,18 @@ class NodeRuntime:
         self._pending_ops.clear()
         self.halted = True
 
+    def schedule_halt(self, at_wall: float) -> None:
+        """Schedules the crash-stop for an exact wall-clock instant, like an operation (X5).
+
+        Raises:
+            HTTPException: 409 if the instant is in the past or under 50 ms away.
+        """
+        now = time.time()
+        if at_wall < now + MIN_LEAD_S:
+            raise HTTPException(409, f"halt at_wall is {now - at_wall:.3f} s in the past (or too close)")
+        loop = asyncio.get_running_loop()
+        self._timers.append(loop.call_later(at_wall - now, self.halt))
+
     def state(self) -> dict:
         """Snapshot for the runner and the panel (clock, queue, logs, balance, counters)."""
         c = self.cfg
@@ -253,9 +278,12 @@ def build_app(rt: NodeRuntime) -> FastAPI:
         return rt.state()
 
     @app.post("/halt")
-    async def halt():
-        rt.halt()
-        return {"halted": True}
+    async def halt(body: HaltBody | None = None):
+        if body is None or body.at_wall is None:
+            rt.halt()
+            return {"halted": True}
+        rt.schedule_halt(body.at_wall)
+        return {"halt_at": body.at_wall}
 
     @app.post("/mutex/request", status_code=202)
     async def mutex_request():

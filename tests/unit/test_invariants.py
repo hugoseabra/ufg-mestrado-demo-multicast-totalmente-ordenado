@@ -79,3 +79,36 @@ def test_metrics():
     assert arrivals_differ(r)
     assert not arrivals_differ(good())
     assert packets_per_multicast(r) == 12
+
+
+def test_latency_ratio_expectation():
+    from tom.runner.scenario import Scenario
+
+    walls = {1: 0.058, 2: 0.0625, 5: 0.031}
+    nodes = [
+        NodeResult(
+            n,
+            [],
+            [(1, 1)],
+            Decimal("1"),
+            "h",
+            ([send(1, (1, 1), 0.0)] if n == 1 else []) + [deliver(n, (1, 1), w)],
+            1,
+            0,
+        )
+        for n, w in walls.items()
+    ]
+    r = RunResult({n.node: n for n in nodes}, 0, "tom", 1)
+    ok = {
+        "tom": {
+            "invariants": [],
+            "latency_ratio": [
+                {"from": 1, "at": 2, "over_at": 1, "min": 0.85, "max": 1.15},
+                {"from": 1, "at": 2, "over_at": 5, "min": 1.6},
+            ],
+        }
+    }
+    sc = Scenario(id="x", title="", topology="inter", modes=["tom"], expect=ok)
+    assert inv.check_expect(sc, "tom", r) == []
+    sc.expect = {"tom": {"invariants": [], "latency_ratio": [{"from": 1, "at": 2, "over_at": 5, "min": 2.5}]}}
+    assert inv.check_expect(sc, "tom", r)

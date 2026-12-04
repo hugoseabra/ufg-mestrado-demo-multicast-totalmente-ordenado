@@ -26,14 +26,19 @@ def demo(args) -> int:
 
                 r = run_sim(sc, mode, implicit_ack=implicit)
             else:
-                from tom.runner.aws_target import http_halt_hook, load_inventory, run_naive_with_disorder, run_remote
+                from tom.runner.aws_target import (
+                    http_halt_hook,
+                    load_inventory,
+                    run_naive_with_disorder,
+                    run_until_expected_violation,
+                )
 
                 inv = load_inventory(args.inventory)
                 hook = http_halt_hook(inv)
                 if mode == "naive":
                     r = run_naive_with_disorder(sc, inv, implicit_ack=implicit, failure_hook=hook)
                 else:
-                    r = run_remote(sc, mode, inv, implicit_ack=implicit, failure_hook=hook)
+                    r = run_until_expected_violation(sc, mode, inv, implicit_ack=implicit, failure_hook=hook)
             run_dir = write_run(r, sc, Path(args.out))
             print(summary_text(r, sc))
             print(f"gravado em {run_dir}\n")

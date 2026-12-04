@@ -4,7 +4,7 @@
 # through scripts/with-aws.sh; nothing is stored in the repository.
 PYTHON          ?= python3
 AWS_LAB_PROFILE ?= aws-lab-ufg
-REF             ?= v0.1.2
+REF             ?= v0.1.3
 TOPOLOGY        ?= inter
 SCENARIO        ?= i1
 SSH_KEY         ?= ~/.ssh/tom-demo

@@ -27,6 +27,7 @@ class NetSpec:
     jitter_ms: float = 0.0
     reorder: bool = False
     overrides: dict[tuple[int, int], float] = field(default_factory=dict)
+    first_packet_delay: dict[tuple[int, int], float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,9 @@ def load_scenario(path: str | Path) -> Scenario:
             jitter_ms=float(n.get("jitter_ms", 0.0)),
             reorder=bool(n.get("reorder", False)),
             overrides={(int(o["src"]), int(o["dst"])): float(o["ms"]) for o in n.get("overrides", [])},
+            first_packet_delay={
+                (int(o["src"]), int(o["dst"])): float(o["ms"]) for o in n.get("first_packet_delay", [])
+            },
         )
     implicit = d.get("implicit_ack", [False])
     return Scenario(
