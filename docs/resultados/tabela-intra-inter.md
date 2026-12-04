@@ -7,7 +7,7 @@ Execuções reais em 4 instâncias `t3.micro` na Virgínia (intra) e em 8 instâ
 | Latência de ida entre nós (p50 do RTT TCP / 2) | 0,45 ms (0,33–0,60) | 0,45 ms dentro da região; **30,1 ms** entre regiões (27,6–31,1) | `latency-matrix.json` |
 | Divergência sem ordenação, depósito e juros a 5 ms (N = 20) | **0 %** (20 × 1111,00) | **100 %** (20 × 1111,00 / 1110,00) | `i1/divergencia-*.json`, `x1/divergencia-*.json` |
 | Latência de entrega com ordem total, no próprio emissor (p50) | 1,5 ms | 58,1 ms (va-a), 61,7 ms (or-a) | `i1/…-tom`, `x1/…-tom` |
-| Vizinho a 0,45 ms do emissor espera | — | 62,5 ms; os nós do Oregon, 30–35 ms | `x2/20261204-132052-tom/events.jsonl` |
+| Vizinho a 0,45 ms do emissor espera | — | 61,8–65,8 ms (va-b: 63,6 ms); os nós do Oregon, 34,4–34,9 ms | `x2/20261204-132052-tom/events.jsonl` |
 | Pacotes por multicast, sem ordenação | 3 = N − 1 | 7 = N − 1 | `i1/…-naive`, `x1/…-naive` |
 | Pacotes por multicast, ordem total | **12** = N·(N − 1) | **56** = N·(N − 1) | `i1/…-tom`, `x1/…-tom` |
 | Fila de retenção máxima | 1 (I1); 199 na rajada de 200 operações (I2) | 2 (X1); 4 (X6) | `result.json` de cada execução |

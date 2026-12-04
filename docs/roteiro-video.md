@@ -2,11 +2,13 @@
 
 Um bloco por cenário, na ordem do PRD §13. Em cada bloco: (1) o comando, (2) o que mostrar na tela, (3) uma narração sugerida em 2 a 4 frases, (4) a referência do livro. Os números citados são os medidos na AWS em 04/12/2026 ([`docs/resultados/`](resultados)); numa nova gravação eles variam pouco: confira no painel antes de falar.
 
-Leitura do painel (uma coluna por réplica): **chegada** é a ordem em que as mensagens chegaram da rede; **fila**, a fila de retenção com os ACKs que faltam; **retidos FIFO**, pacotes que chegaram adiantados; **entrega**, a ordem em que a aplicação recebeu; **saldo**, a conta replicada. As mensagens aparecem como `ts·id` (timestamp de Lamport · processo). No rodapé, o veredito.
+Cada `make demo` imprime primeiro o resumo de cada modo (pacotes, fila máxima, latência, saldo por réplica) e, no fim, o painel com o estado final. Cenários comparativos mostram dois blocos, **sem ordenação** e **ordem total**; os de um modo só, um bloco. O E2 não tem painel: só os dois resumos e o diagrama.
+
+Leitura do painel (uma coluna por réplica): **relógio** é o relógio de Lamport no fim da execução; **chegada** é a ordem em que as mensagens chegaram da rede; **fila**, a fila de retenção com os ACKs que faltam; **retidos FIFO**, pacotes que chegaram adiantados; **entrega**, a ordem em que a aplicação recebeu; **saldo**, a conta replicada. As mensagens aparecem como `ts·id` (timestamp de Lamport · processo). No rodapé, o veredito.
 
 ## Antes de gravar
 
-1. Learner Lab: *Start Lab*, copiar o bloco *AWS CLI* para `~/.aws/credentials` sob `[aws-lab-ufg]` ([`infra/README.md`](../infra/README.md), seção 2).
+1. Learner Lab: *Start Lab*, copiar o bloco *AWS CLI* para `~/.aws/credentials` sob `[aws-lab-ufg]` ([`infra/README.md`](../infra/README.md), seção 2). A sessão do lab dura cerca de 4 h.
 2. No Terminal, na raiz do repositório:
    ```
    make wake      # liga as 8 instâncias, relê os IPs, reconfigura
@@ -15,6 +17,8 @@ Leitura do painel (uma coluna por réplica): **chegada** é a ordem em que as me
 3. Terminal em tela cheia, fonte grande. O `make demo` já usa o modo de gravação (`--record`): colunas compactas para caber os 8 nós.
 
 Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
+
+Cada execução grava uma pasta nova em `docs/resultados/<cenário>/<data-hora>-<modo>/` (o comando imprime `gravado em …`). Os links de diagrama abaixo apontam para a execução de referência; na gravação, abra o `spacetime.png` da pasta que acabou de ser criada.
 
 ---
 
@@ -29,7 +33,7 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 
 1. `make demo SCENARIO=x1`
 2. Bloco **sem ordenação**: coluna *chegada* — `1·1 1·5` nas colunas `va-*`, `1·5 1·1` nas `or-*`. Linha *saldo*: 1111,00 na Virgínia, 1110,00 no Oregon. Veredito em vermelho: *divergiram*.
-3. "Agora uma réplica em cada costa, como na figura do livro — lá o depósito sai de San Francisco e os juros de Nova York; aqui, da Virgínia e do Oregon. O depósito sai da Virgínia, os juros do Oregon, com os mesmos 5 ms de diferença. Mas a rede entre as regiões leva 30 ms, maior que a diferença: cada lado recebe primeiro a sua operação. A Virgínia aplica depósito e depois juros, 1111; o Oregon, juros e depois depósito, 1110. Em 20 execuções, divergiu nas 20."
+3. "Agora uma réplica em cada costa, como na figura do livro. Lá o depósito sai de San Francisco e os juros de Nova York; aqui, o depósito sai da Virgínia e os juros do Oregon, com os mesmos 5 ms de diferença. Mas a rede entre as regiões leva 30 ms, maior que a diferença: cada lado recebe primeiro a sua operação. A Virgínia aplica depósito e depois juros, 1111; o Oregon, juros e depois depósito, 1110. Em 20 execuções, divergiu nas 20."
 4. §5.2, Fig. 5.9, p. 263.
 
 ## 3. X1 — com ordem total
@@ -42,37 +46,37 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 ## 4. I4 — o slide 14 em máquinas reais
 
 1. `make demo SCENARIO=i4`
-2. Relógios finais na primeira linha; no resumo, os timestamps. Abrir [`docs/resultados/i4/…/spacetime.png`](resultados/i4/20261204-051017-tom/spacetime.png): m1 = 6, Ack(P2) = 8, Ack(P3) = 11, Ack(P4) = 14.
+2. No painel: linha *relógio* com os valores finais (15, 15, 15 e 14 na execução de referência); *chegada* e *entrega* `6·1` nas 4 colunas, ou seja, m1 com timestamp 6. Os ACKs não aparecem no painel nem no resumo: abrir o diagrama [`docs/resultados/i4/…/spacetime.png`](resultados/i4/20261204-051017-tom/spacetime.png), que mostra m1 = 6, Ack(P2) = 8, Ack(P3) = 11, Ack(P4) = 14.
 3. "Este é o exemplo do slide 14, com os relógios iniciais 5, 4, 8 e 7. Atrasei de propósito alguns enlaces para que os ACKs cheguem antes da própria mensagem em P3 e em P4. Os valores saem iguais aos do slide: 6, 8, 11 e 14. A implementação guarda o ACK mesmo antes de a mensagem chegar."
-4. §5.2, p. 263–264; slide 14.
+4. §5.2, p. 262–264; slide 14 da disciplina.
 
 ## 5. X2 — o custo é o caminho mais lento
 
 1. `make demo SCENARIO=x2`
-2. No diagrama [`x2/…/spacetime.png`](resultados/x2/20261204-132052-tom/spacetime.png): as entregas (quadrados vermelhos) no Oregon vêm **antes** das entregas na Virgínia. Números: va-b, a 0,45 ms de va-a, entrega em 62,5 ms; or-a em 34,5 ms.
-3. "Um detalhe que surpreende: va-a manda uma mensagem e o vizinho dela, a menos de um milissegundo, só entrega 62 ms depois — depois do Oregon. Ele precisa do ACK do Oregon, e isso é uma ida e volta de 30 ms para cada lado. Com ordem total, todo mundo anda no passo do enlace mais lento."
+2. No diagrama [`x2/…/spacetime.png`](resultados/x2/20261204-132052-tom/spacetime.png): as entregas (quadrados vermelhos) no Oregon vêm **antes** das entregas na Virgínia. Números da execução de referência: va-b, a 0,45 ms de va-a, entrega em 63,6 ms (vizinhos: 61,8 a 65,8 ms); or-a em 34,4 ms (Oregon: 34,4 a 34,9 ms); o próprio va-a, em 68,4 ms. O resumo só mostra a latência do emissor; os tempos por máquina se leem no diagrama.
+3. "Um detalhe que surpreende: va-a manda uma mensagem e o vizinho dela, a menos de um milissegundo, só entrega mais de 60 ms depois — depois do Oregon. Ele precisa do ACK do Oregon, e isso é uma ida e volta de 30 ms para cada lado. Com ordem total, todo mundo anda no passo do enlace mais lento."
 4. §5.2, p. 264.
 
 ## 6. X5 — um nó para
 
 1. `make demo SCENARIO=x5`
-2. Coluna *entrega*: só a primeira operação, nas 8 réplicas. As duas operações depois da falha ficam na *fila* e não saem. No resumo: *entregas: 1* em todos, *(parado)* no nó 6.
+2. Coluna *entrega*: só a primeira operação, nas 8 réplicas. As duas operações depois da falha ficam na *fila* e não saem. No resumo: *entregas: 1* em todos, *(parado)* no nó 6. Atenção: o veredito aparece como *convergiram*, porque os logs das réplicas vivas são iguais; o que mostra o travamento é a *chegada* com três mensagens contra a *entrega* com uma, e a *fila* com `faltam 6`.
 3. "O livro supõe que nenhum processo falha. Aqui, or-b para aos 150 ms. A primeira operação, de antes da falha, foi entregue por todos. As seguintes ficam presas para sempre: ninguém recebe o ACK de or-b. Os logs continuam consistentes — ninguém entregou nada errado —, mas o sistema parou. Tratar falhas é o assunto da sincronia virtual, fora do escopo."
 4. §5.2, p. 264 (premissas); §8.4.
 
 ## 7. X6 — chegada diferente, entrega igual (Fig. 8.29)
 
 1. `make demo SCENARIO=x6`
-2. Bloco **ordem total**, linha *chegada*: na Virgínia `1·1 2·1 1·5 2·5`, no Oregon `1·5 2·5 1·1 2·1`. Linha *entrega*: `1·1 1·5 2·1 2·5` nas 8. Bloco **sem ordenação**: 1184,22 × 1182,71.
+2. Bloco **ordem total**, linha *chegada*: na Virgínia `1·1 2·1 1·5 2·5`, no Oregon `1·5 2·5 1·1 2·1`. Linha *entrega*: `1·1 1·5 2·1 2·5` nas 8, saldo 1184,73 nas 8. Bloco **sem ordenação**: 1184,22 na Virgínia × 1182,71 no Oregon.
 3. "Duas réplicas enviam duas mensagens cada. Cada região recebe primeiro as suas. Sem ordenação, os saldos se separam. Com ordem total, a entrada continua diferente em cada máquina, mas a saída é a mesma — e a ordem de cada emissor é respeitada: m1 antes de m2, m3 antes de m4."
-4. §8.4, Fig. 8.28–8.30, p. 524–527.
+4. §8.4, Fig. 8.28–8.30, p. 525–526.
 
 ## 8. X3a — sem FIFO, a ordem total quebra
 
 1. `make demo SCENARIO=x3a`
 2. Coluna *va-a*: *entrega* `12·1 1·5`; as outras 7: `1·5 12·1`. Saldo de va-a 1110,00, demais 1111,00; veredito *divergiram*.
 3. "O algoritmo depende de canais FIFO. Aqui desliguei o FIFO do middleware e atrasei o primeiro pacote de or-a para va-a, a mensagem m5. O ACK de or-a passa na frente dela. va-a recebe o ACK, acha que já ouviu todo mundo e entrega m1 — que tem timestamp maior — antes de m5. A ordem total quebrou."
-4. §5.2, p. 263–264 (premissa de FIFO).
+4. §5.2, p. 264 (premissa de FIFO).
 
 ## 9. X3b — com FIFO, a mesma rede funciona
 
@@ -98,7 +102,7 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 ## 12. X4 — um enlace lento
 
 1. `make demo SCENARIO=x4`
-2. No resumo: entrega em va-a ~1660 ms, contra 58 ms no X1.
+2. No resumo, *latência de entrega no próprio emissor*: nó 1 (va-a) ~1660 ms, contra 58 ms no X1; nó 2 (va-b) ~856 ms.
 3. "Basta um enlace ruim. Pus 800 ms entre va-a e or-a. A mensagem de va-a precisa do ACK de or-a: a entrega sobe de 58 ms para mais de um segundo e meio — e a mensagem de va-b, que nem usa esse enlace, também espera, porque a ordem total obriga."
 4. §5.2, p. 264.
 
@@ -106,8 +110,8 @@ Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>`.
 
 1. `make demo SCENARIO=e1`
 2. Dois resumos: *pacotes por multicast* 12,0 → 10,3; latência p50 24,7 → 10,1 ms; fila máxima 195 → 82.
-3. "O livro deixa como exercício: não precisa de ACK explícito se o processo vai mandar uma mensagem própria logo em seguida — ela tem timestamp maior e serve de confirmação. Na rajada, isso tira pacotes da rede e reduz a espera pela metade. A ordem continua total em cada execução."
-4. §5.2, exercício da p. 264; slide 13.
+3. "O livro deixa como exercício: não é preciso ACK explícito se o processo vai mandar uma mensagem própria logo em seguida — ela tem timestamp maior e serve de confirmação. Na rajada, isso tira pacotes da rede e reduz a espera pela metade. A ordem continua total em cada execução."
+4. §5.2, exercício da p. 264; slide 13 da disciplina.
 
 ## 14. E2 — exclusão mútua
 
