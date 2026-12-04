@@ -4,9 +4,10 @@
 # through scripts/with-aws.sh; nothing is stored in the repository.
 PYTHON          ?= python3
 AWS_LAB_PROFILE ?= aws-lab-ufg
-REF             ?= v0.1.3
+REF             ?= v0.1.4
 TOPOLOGY        ?= inter
 SCENARIO        ?= i1
+RUNS            ?= 20
 SSH_KEY         ?= ~/.ssh/tom-demo
 # Video order (PRD §13): I1, X1, I4, X2, X5, then X6, X3a, X3b, I2, I3, X4, then E1, E2.
 SCENARIOS       ?= i1 x1 i4 x2 x5 x6 x3a x3b i2 i3 x4 e1 e2
@@ -20,7 +21,7 @@ VA_A       = $$($(PYTHON) -c "import yaml;print(yaml.safe_load(open('$(INVENTORY
 SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR ec2-user@$(VA_A)
 IDS        = $(TF) output -json instance_ids | $(PYTHON) -c "import json,sys;print(' '.join(json.load(sys.stdin)['$(1)']))"
 
-.PHONY: help test lint format demo-sim check keys deploy wake update health measure demo demo-all stop destroy
+.PHONY: help test lint format demo-sim check keys deploy wake update health measure demo demo-all divergence stop destroy
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -88,6 +89,10 @@ demo:  ## run a scenario on AWS with the panel: make demo SCENARIO=x1
 
 demo-all:  ## run every scenario in video order: make demo-all [SCENARIOS="x3a x3b"]
 	@for s in $(SCENARIOS); do echo "=== $$s ==="; $(MAKE) --no-print-directory demo SCENARIO=$$s || exit 1; done
+
+divergence:  ## naive divergence rate over RUNS runs (hypothesis 1): make divergence SCENARIO=x1 RUNS=20
+	$(SSH) "cd /opt/tom && /opt/tom-venv/bin/python -m tom.runner.cli divergence $(SCENARIO) --target aws --runs $(RUNS) --inventory infra/ansible/inventory.yml --out docs/resultados"
+	rsync -az -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
 
 stop:  ## stop the instances (no Elastic IP: nothing billed for addresses while stopped)
 	$(WITH_AWS) aws ec2 stop-instances --region us-east-1 --instance-ids $$($(call IDS,us-east-1)) >/dev/null

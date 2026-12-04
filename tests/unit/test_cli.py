@@ -38,3 +38,29 @@ def test_http_client_logs_are_quiet(tmp_path):
     main(["demo", "i3", "--target", "sim", "--out", str(tmp_path), "--scenarios", str(ROOT / "scenarios")])
     assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
     assert logging.getLogger("httpcore").getEffectiveLevel() >= logging.WARNING
+
+
+def test_divergence_runs_naive_n_times_and_writes_json(tmp_path, capsys):
+    import json
+
+    code = main(
+        [
+            "divergence",
+            "x1",
+            "--target",
+            "sim",
+            "--runs",
+            "4",
+            "--out",
+            str(tmp_path),
+            "--scenarios",
+            str(ROOT / "scenarios"),
+        ]
+    )
+    assert code == 0
+    (f,) = (tmp_path / "x1").glob("divergencia-*.json")
+    data = json.loads(f.read_text())
+    assert data["runs"] == 4
+    assert data["divergence"] == 1.0  # X1 always diverges in the simulator
+    assert len(data["per_run"]) == 4
+    assert "divergência" in capsys.readouterr().out
