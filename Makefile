@@ -9,8 +9,8 @@ TOPOLOGY        ?= inter
 SCENARIO        ?= i1
 RUNS            ?= 20
 SSH_KEY         ?= ~/.ssh/tom-demo
-# Video order (PRD §13): I1, X1, I4, X2, X5, then X6, X3a, X3b, I2, I3, X4, then E1, E2.
-SCENARIOS       ?= i1 x1 i4 x2 x5 x6 x3a x3b i2 i3 x4 e1 e2
+# Video order (same as the slides): claims 1-2 (I1, X1, I2, X6), claim 3 (X2, X4), claim 4 (I4, I3, X3a, X3b, X5), extras (E1, E2).
+SCENARIOS       ?= i1 x1 i2 x6 x2 x4 i4 i3 x3a x3b x5 e1 e2
 
 export AWS_LAB_PROFILE
 WITH_AWS  := ./scripts/with-aws.sh
