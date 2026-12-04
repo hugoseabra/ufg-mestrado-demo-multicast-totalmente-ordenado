@@ -1,0 +1,28 @@
+cenário: x5 — An Oregon node stops mid-run
+modo: tom
+alvo: aws
+resultado: convergiram
+pacotes: 168; multicasts: 3; pacotes por multicast: 56.0
+fila máxima: 2
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 58.0  p99 58.0
+  nó 5: p50 61.6  p99 61.6
+réplica: saldo | hash do log | entregas
+  nó 1: 1161.00 | 6a170365659d | 3
+  nó 2: 1161.00 | 6a170365659d | 3
+  nó 3: 1161.00 | 6a170365659d | 3
+  nó 4: 1161.00 | 6a170365659d | 3
+  nó 5: 1161.00 | 6a170365659d | 3
+  nó 6: 1161.00 | 6a170365659d | 3 (parado)
+  nó 7: 1161.00 | 6a170365659d | 3
+  nó 8: 1161.00 | 6a170365659d | 3
+invariantes: FALHOU
+  - node 1 delivered [(14, 1), (14, 5)] after the failure
+  - node 2 delivered [(14, 1), (14, 5)] after the failure
+  - node 3 delivered [(14, 1), (14, 5)] after the failure
+  - node 4 delivered [(14, 1), (14, 5)] after the failure
+  - node 5 delivered [(14, 1), (14, 5)] after the failure
+  - node 6 delivered [(14, 1), (14, 5)] after the failure
+  - node 7 delivered [(14, 1), (14, 5)] after the failure
+  - node 8 delivered [(14, 1), (14, 5)] after the failure
