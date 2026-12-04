@@ -86,6 +86,7 @@ Cenários intra (I1–I4) rodam na mesma frota de 8 nós: o runner passa ao `/re
 | `ExpiredToken` / `RequestExpired` | a sessão do lab acabou (~4 h) | Start Lab de novo, recolar o bloco (seção 2), `make wake` |
 | `explicit deny ... policy/voc-cancel-cred` | credenciais de uma sessão do lab já encerrada (o lab as revoga) | recolar o bloco novo no perfil (seção 2); se exportou chaves à mão no shell, `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN` |
 | `make deploy` depois de uma pausa | as instâncias existem mas estão paradas, com IPs novos | usar `make wake`, que liga, relê os IPs e reconfigura |
+| `pathspec 'v0.1.x' did not match any file(s) known to git` no passo "Clone the fixed tag" | a tag não foi enviada ao GitHub | `git tag v0.1.x && git push origin v0.1.x` e repetir; o `make check` já acusa isso antes do Ansible |
 | `ansible-playbook: command not found` | Ansible não instalado | `brew install ansible` e repetir `make deploy` (o Terraform não recria nada) |
 | Ansible falha em "Clock offset must stay under 5 ms" | NTP ainda sincronizando logo após o boot | esperar um minuto e repetir `make deploy` |
 | `409` ao agendar | relógio do nó atrasado ou chamada lenta | o runner recusa disparar atrasado de propósito; repetir o cenário |

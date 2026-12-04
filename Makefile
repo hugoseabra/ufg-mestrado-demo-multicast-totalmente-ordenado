@@ -47,7 +47,8 @@ check:  ## tools, SSH key and lab credentials
 	@$(PYTHON) -c "import yaml" || { echo "missing: PyYAML for $(PYTHON) (pip3 install pyyaml)"; exit 1; }
 	@test -f $(SSH_KEY) || { echo "missing SSH key $(SSH_KEY): run make keys"; exit 1; }
 	@$(WITH_AWS) aws sts get-caller-identity --query Arn --output text
-	@echo "ok: tools, key and credentials for profile $(AWS_LAB_PROFILE)"
+	@git ls-remote --exit-code --tags origin $(REF) >/dev/null || { echo "tag $(REF) is not on GitHub: git tag $(REF) && git push origin $(REF)"; exit 1; }
+	@echo "ok: tools, key, credentials for profile $(AWS_LAB_PROFILE) and tag $(REF) on GitHub"
 
 keys:  ## create the SSH key used by Terraform and Ansible (once)
 	@test -f $(SSH_KEY) || ssh-keygen -t ed25519 -f $(SSH_KEY) -N "" -C tom-demo
@@ -70,7 +71,7 @@ wake: check  ## after a lab restart: start the instances, re-read IPs, rewrite i
 	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 	$(MAKE) health
 
-update:  ## install a new tag on the running fleet: git push origin v0.1.x && make update REF=v0.1.x
+update: check  ## install a new tag on the running fleet: git push origin v0.1.x && make update REF=v0.1.x
 	$(PLAYBOOK) site.yml -e repo_ref=$(REF) -e topology=$(TOPOLOGY) -e rebuild=true
 	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 	$(MAKE) health
