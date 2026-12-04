@@ -61,6 +61,7 @@ Regras de rede: porta 7000 (protocolo) aberta só entre os 8 nós; 7100 (API de 
 make measure                 # matriz de latência real -> docs/resultados/latency-matrix.json
 make demo SCENARIO=i1        # roda em va-a com o painel e traz docs/resultados/ de volta
 make demo SCENARIO=x1
+make demo-all                # os 13 cenários na ordem do vídeo (ou SCENARIOS="x3a x3b")
 ```
 
 A lista de cenários e o que observar em cada um estão em `docs/cenarios/` e em `docs/roteiro-video.md`. Para ensaiar sem AWS: `make demo-sim SCENARIO=x1`.
