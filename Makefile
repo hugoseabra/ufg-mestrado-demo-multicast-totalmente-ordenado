@@ -14,6 +14,9 @@ SIM_OUT         ?= resultados-sim
 SCENARIOS       ?= i1 x1 i2 x6 x2 x4 i4 i3 x3a x3b x5 e1 e2
 
 export AWS_LAB_PROFILE
+# One variable for the key everywhere: Terraform imports $(SSH_KEY).pub and writes $(SSH_KEY) into the inventory.
+export TF_VAR_public_key_path  := $(SSH_KEY).pub
+export TF_VAR_private_key_path := $(SSH_KEY)
 WITH_AWS  := ./scripts/with-aws.sh
 TF        := $(WITH_AWS) terraform -chdir=infra/terraform
 PLAYBOOK  := cd infra/ansible && ansible-playbook
@@ -66,8 +69,9 @@ check:  ## tools, SSH key and lab credentials
 	@git ls-remote --exit-code --tags origin $(REF) >/dev/null || { echo "tag $(REF) is not on GitHub: git tag $(REF) && git push origin $(REF)"; exit 1; }
 	@echo "ok: tools, key, credentials for profile $(AWS_LAB_PROFILE) and tag $(REF) on GitHub"
 
-keys:  ## create the SSH key used by Terraform and Ansible (once)
-	@test -f $(SSH_KEY) || ssh-keygen -t ed25519 -f $(SSH_KEY) -N "" -C tom-demo
+keys:  ## create the SSH key pair $(SSH_KEY) and $(SSH_KEY).pub on this computer, if missing (once)
+	@mkdir -p $(dir $(SSH_KEY)) && chmod 700 $(dir $(SSH_KEY))
+	@test -f $(SSH_KEY) && echo "ja existe: $(SSH_KEY) (nada foi alterado)" || { ssh-keygen -q -t ed25519 -f $(SSH_KEY) -N "" -C tom-demo && echo "criadas: $(SSH_KEY) (privada) e $(SSH_KEY).pub (publica)"; }
 
 deploy: check  ## create the 8 instances and configure them (tag $(REF))
 	$(TF) init -input=false

@@ -160,8 +160,22 @@ No Linux, instale as mesmas quatro pelo gerenciador da distribuição ou pelas p
 
 ### C2. Criar a chave SSH (uma vez)
 
+Para o seu computador entrar nas máquinas da AWS é preciso um par de chaves SSH. Você não cria nem copia nada à mão: o comando abaixo cria o par, e o `make deploy` (passo C5) leva a parte pública para a AWS.
+
 - **Comando:** `make keys`
-- **O que aparece:** os arquivos `~/.ssh/tom-demo` e `~/.ssh/tom-demo.pub` no seu computador. Se já existirem, nada muda. É com essa chave que o seu computador entra nas máquinas da AWS.
+- **O que acontece:** no seu computador, cria a pasta `~/.ssh` (se não existir) e dois arquivos dentro dela:
+
+  | Arquivo | O que é | Para onde vai |
+  | --- | --- | --- |
+  | `~/.ssh/tom-demo` | chave privada | fica só no seu computador; não vai para o repositório nem para a AWS |
+  | `~/.ssh/tom-demo.pub` | chave pública | o Terraform a registra nas duas regiões e a instala nas 8 máquinas |
+
+- **O que aparece:** `criadas: ~/.ssh/tom-demo (privada) e ~/.ssh/tom-demo.pub (publica)`. Se os arquivos já existirem, aparece `ja existe` e nada é alterado.
+- **Quem usa depois:** o Ansible, o `make demo`, o `make health` e os outros comandos que falam com as máquinas conectam como o usuário `ec2-user` usando a chave privada. Ela é criada sem senha, para que esses comandos não parem pedindo senha.
+- **Por que não a chave do lab:** o Learner Lab oferece uma chave pronta (`vockey`), mas ela só existe na Virgínia, e o projeto usa também o Oregon.
+- **Outro nome ou outra pasta:** acrescente `SSH_KEY=caminho` a todos os comandos, a começar por este: `make keys SSH_KEY=~/.ssh/minha-chave`, `make deploy SSH_KEY=~/.ssh/minha-chave` e assim por diante.
+- **Cuidado:** use sempre a mesma chave com que as máquinas foram criadas. Se você apagar a chave privada, não entra mais nelas: rode `make destroy`, `make keys` e `make deploy` de novo.
+- **Ao fim do trabalho:** depois do `make destroy`, os dois arquivos podem ser apagados.
 
 ### C3. Ligar o lab e colar as credenciais (a cada sessão, cerca de 4 horas)
 
@@ -231,7 +245,7 @@ Todos são digitados no seu computador, na raiz do repositório. `make demo`, `m
 | `make lint` | confere estilo e tipos (ruff e mypy) | seu computador | não |
 | `make demo-sim SCENARIO=x1` | roda **um** cenário no simulador e mostra o painel | seu computador | não |
 | `make demo-sim-all` | roda os 13 cenários no simulador, em sequência | seu computador | não |
-| `make keys` | cria a chave SSH `~/.ssh/tom-demo`, se não existir | seu computador | não |
+| `make keys` | cria o par de chaves SSH `~/.ssh/tom-demo` e `~/.ssh/tom-demo.pub`, se não existir | seu computador | não |
 | `make check` | confere ferramentas, chave, credenciais e a tag no GitHub | seu computador (consulta a AWS e o GitHub) | sim |
 | `make deploy` | cria as 8 máquinas e instala tudo nelas | AWS, a partir do seu computador | sim |
 | `make wake` | liga as máquinas paradas, relê os IPs e reconfigura | AWS, a partir do seu computador | sim |
@@ -257,6 +271,8 @@ Os comandos que não precisam das credenciais usam só a chave SSH. As máquinas
 | `No valid credential sources found` no Terraform | perfil não encontrado ou com outro nome | `aws configure list-profiles`; ajustar `AWS_LAB_PROFILE` ou o cabeçalho em `~/.aws/credentials` |
 | `The config profile (...) could not be found` | nome do perfil digitado errado | conferir com `grep -n '^\[' ~/.aws/credentials` (mostra só os cabeçalhos) |
 | `Error when retrieving token from sso: Token has expired` no `aws` | o `~/.aws/config` tem uma sessão SSO com o mesmo nome do perfil | usar sempre os alvos do `make`, que ignoram o SSO |
+| `Permission denied (publickey)` no `make demo`, `make health` ou no Ansible | a chave em uso não é a mesma com que as máquinas foram criadas | usar a mesma `SSH_KEY` do `make deploy` (passo C2) |
+| `missing SSH key ...: run make keys` no `make check` | a chave ainda não foi criada neste computador | `make keys` (passo C2) |
 | `ExpiredToken` ou `RequestExpired` | a sessão do lab acabou (cerca de 4 h) | Start Lab de novo, recolar o bloco (passo C3) e `make wake` |
 | `explicit deny ... policy/voc-cancel-cred` | credenciais de uma sessão do lab já encerrada | recolar o bloco novo no perfil (passo C3); se exportou chaves à mão no shell, `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN` |
 | `make deploy` falha depois de uma pausa | as instâncias existem mas estão paradas, com IPs novos | usar `make wake` |

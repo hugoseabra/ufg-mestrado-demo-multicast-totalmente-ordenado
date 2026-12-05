@@ -41,7 +41,7 @@ Quem entrega as chaves do lab aos comandos é [`scripts/with-aws.sh`](../scripts
 - desliga o `AWS_PROFILE`, para não usar uma sessão SSO com o mesmo nome no `~/.aws/config`;
 - define `AWS_REGION=us-east-1` e libera o SSH apenas para o IP público da sua máquina (`TF_VAR_operator_cidr`).
 
-A chave SSH é própria (`make keys`), importada nas duas regiões, porque o `vockey` do lab só existe na Virgínia.
+A chave SSH é própria, criada no seu computador por `make keys` (`~/.ssh/tom-demo` e `~/.ssh/tom-demo.pub`), porque o `vockey` do lab só existe na Virgínia. O Terraform registra a parte pública nas duas regiões; a privada não sai do seu computador. O caminho vem da variável `SSH_KEY` do Makefile, que vale para o Terraform, o Ansible, o `ssh` e o `rsync`. Detalhes no passo C2 de [`docs/como-rodar.md`](../docs/como-rodar.md).
 
 ## Para quem publica uma versão nova
 
