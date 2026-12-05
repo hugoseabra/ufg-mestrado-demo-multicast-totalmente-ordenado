@@ -10,3 +10,7 @@ infra/terraform/.terraform.lock.hcl
 infra/ansible/inventory.yml
 .idea/
 resultados-sim/
+
+# Videos are too large for GitHub (100 MB per file): publish them elsewhere and link them in the README.
+*.mp4
+*.mov

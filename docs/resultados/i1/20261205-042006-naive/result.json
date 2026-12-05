@@ -1,0 +1,126 @@
+{
+ "mode": "naive",
+ "packets": 6,
+ "multicasts": 2,
+ "meta": {
+  "scenario": "i1",
+  "implicit_ack": false,
+  "injection": false,
+  "target": "aws",
+  "t0": 1796444400.843805
+ },
+ "nodes": {
+  "1": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "bb18f3f01d06862758fc2fed9183f4ba60290e79782daea029001904dd9513fd",
+   "max_queue": 0,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "2": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "bb18f3f01d06862758fc2fed9183f4ba60290e79782daea029001904dd9513fd",
+   "max_queue": 0,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "3": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "bb18f3f01d06862758fc2fed9183f4ba60290e79782daea029001904dd9513fd",
+   "max_queue": 0,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "4": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "bb18f3f01d06862758fc2fed9183f4ba60290e79782daea029001904dd9513fd",
+   "max_queue": 0,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  }
+ }
+}
