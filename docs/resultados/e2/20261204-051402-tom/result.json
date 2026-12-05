@@ -1,0 +1,126 @@
+{
+ "mode": "tom",
+ "packets": 168,
+ "multicasts": 8,
+ "meta": {
+  "scenario": "e2",
+  "implicit_ack": false,
+  "injection": false,
+  "target": "aws",
+  "t0": 1796361235.2951865
+ },
+ "nodes": {
+  "1": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     1
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "d6b5915c46057bcb005f46f6433df65609dd3a7a57af75ac1a5a4a7c299ebffb",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  },
+  "2": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     2
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "673aeeb08cfbb00b91e5e3c60b5ba31896d55b522b1be2dccb0645a59bae8775",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  },
+  "3": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     3
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "85f2ef987b76f4c3fc081acef84e0a730f5df8a2488a5bb7ddae4f7dee721ed8",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  },
+  "4": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     4
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "492ab00bbe71db09cc80c473346ab2119a8573638cf8c433e3d91a1a450522fc",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  },
+  "5": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     5
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "6669b8482999dfdcef11e5e9a07caffabe2509d25d14904f74ef47054de3af1b",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  },
+  "6": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     6
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "62325dfc1fc675255519674da6e2c4aad5f51cc6c3217ed3c6fbf6cabe0d86b0",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  },
+  "7": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     7
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "3d5f0fd838606f1f7c5b2a7cf3cfaa325e5552bc8f28ff26559445531a30fa60",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  },
+  "8": {
+   "arrivals": [],
+   "log": [
+    [
+     1,
+     8
+    ]
+   ],
+   "balance": "None",
+   "log_hash": "546201ca810396beb8d28b1a531c42eaed7b7b3c90985d9bec5833d05c13d0ae",
+   "max_queue": 8,
+   "fifo_held": 0,
+   "stopped": false
+  }
+ }
+}

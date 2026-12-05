@@ -1,0 +1,23 @@
+cenário: x3a — Network reorders inside a link; middleware FIFO off
+modo: tom
+alvo: aws com injeção
+resultado: convergiram
+pacotes: 448; multicasts: 8; pacotes por multicast: 56.0
+fila máxima: 8
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 69.7  p99 70.8
+  nó 3: p50 70.4  p99 70.4
+  nó 5: p50 75.0  p99 75.2
+  nó 7: p50 75.2  p99 75.2
+réplica: saldo | hash do log | entregas
+  nó 1: 1241.94 | 394c80d76092 | 8
+  nó 2: 1241.94 | 394c80d76092 | 8
+  nó 3: 1241.94 | 394c80d76092 | 8
+  nó 4: 1241.94 | 394c80d76092 | 8
+  nó 5: 1241.94 | 394c80d76092 | 8
+  nó 6: 1241.94 | 394c80d76092 | 8
+  nó 7: 1241.94 | 394c80d76092 | 8
+  nó 8: 1241.94 | 394c80d76092 | 8
+invariantes: FALHOU
+  - expected a total_order violation, found none

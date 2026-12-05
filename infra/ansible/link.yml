@@ -1,0 +1,22 @@
+---
+# ansible-playbook link.yml -e enabled=true -e seed=7 -e '{"overrides": {"1->5": 800}}'
+# Persistently enables the link shaper in every node's config (the runner sets it per run via /reset).
+- name: Configure link injection
+  hosts: nodes
+  become: true
+  tasks:
+    - name: Shaper block
+      ansible.builtin.blockinfile:
+        path: /etc/tom/node.yaml
+        marker: "# {mark} shaper (link.yml)"
+        block: |
+          shaper:
+            enabled: {{ enabled | default(true) | bool | lower }}
+            seed: {{ seed | default(0) }}
+            jitter_ms: {{ jitter_ms | default(0) }}
+            reorder: {{ reorder | default(false) | bool | lower }}
+            overrides: {{ overrides | default({}) | to_json }}
+    - name: Restart
+      ansible.builtin.systemd_service:
+        name: tom-node
+        state: restarted

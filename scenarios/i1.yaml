@@ -1,0 +1,11 @@
+id: i1
+title: Fig. 5.9 inside one region (deposit and interest)
+book: "§5.2, Fig. 5.9, p. 263"
+topology: intra
+modes: [naive, tom]
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
+  - {at_ms: 5, node: 2, op: {type: interest, percent: "1"}}
+expect:
+  naive: {converge: true}   # the "seems to work" step: 5 ms apart beats the 1 ms window
+  tom: {converge: true}

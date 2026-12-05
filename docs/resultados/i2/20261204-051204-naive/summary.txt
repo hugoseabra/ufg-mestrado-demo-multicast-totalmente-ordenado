@@ -1,0 +1,18 @@
+cenário: i2 — Burst — every replica emits 50 operations at the same time
+modo: naive
+alvo: aws
+resultado: divergiram
+pacotes: 600; multicasts: 200; pacotes por multicast: 3.0
+fila máxima: 0
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 0.0  p99 0.0
+  nó 2: p50 0.0  p99 0.0
+  nó 3: p50 0.0  p99 0.0
+  nó 4: p50 0.0  p99 0.0
+réplica: saldo | hash do log | entregas
+  nó 1: 4419.79 | a9f5f3998839 | 200
+  nó 2: 4423.79 | cf714cec8b52 | 200
+  nó 3: 4420.23 | 0442d23403ea | 200
+  nó 4: 4417.13 | ae2fad908989 | 200
+invariantes: ok

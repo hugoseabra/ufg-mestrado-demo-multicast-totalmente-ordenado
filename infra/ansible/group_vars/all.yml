@@ -1,0 +1,9 @@
+---
+repo_url: https://github.com/hugoseabra/ufg-mestrado-demo-multicast-totalmente-ordenado.git
+# Instances run the code of a fixed tag (design §6): the code on AWS is the tested code.
+repo_ref: v0.1.6
+repo_dir: /opt/tom
+image: "tom:{{ repo_ref }}"
+topology: inter            # intra = only the 4 Virginia nodes run
+protocol_port: 7000
+control_port: 7100

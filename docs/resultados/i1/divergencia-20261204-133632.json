@@ -1,0 +1,128 @@
+{
+ "scenario": "i1",
+ "target": "aws",
+ "runs": 20,
+ "divergence": 0.0,
+ "per_run": [
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  },
+  {
+   "converged": true,
+   "balances": [
+    "1111.00"
+   ]
+  }
+ ]
+}

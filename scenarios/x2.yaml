@@ -1,0 +1,15 @@
+id: x2
+title: The cost is the slowest path — neighbor waits for Oregon
+book: "§5.2, p. 264 (delivery needs every ACK)"
+topology: inter
+modes: [tom]
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
+expect:
+  tom:
+    # Hypothesis 2 (PRD §7): the neighbor 1 ms away waits as long as the sender itself,
+    # about twice the one-way trip to Oregon. Ratios hold for the simulator (70/70/36 ms)
+    # and for the measured network (~60/60/30 ms).
+    latency_ratio:
+      - {from: 1, at: 2, over_at: 1, min: 0.85, max: 1.15}
+      - {from: 1, at: 2, over_at: 5, min: 1.6}

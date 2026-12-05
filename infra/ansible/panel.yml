@@ -1,0 +1,33 @@
+---
+- name: Runner and panel on va-a
+  hosts: runner
+  become: true
+  tasks:
+    - name: Python 3.12
+      ansible.builtin.dnf:
+        name: [python3.12, python3.12-pip]
+        state: present
+    - name: Virtualenv with tom[panel] and its dependencies
+      ansible.builtin.pip:
+        name: "{{ repo_dir }}[panel]"
+        virtualenv: /opt/tom-venv
+        virtualenv_command: python3.12 -m venv
+    - name: Reinstall tom from the cloned tag (same version number, new code)
+      ansible.builtin.pip:
+        name: "{{ repo_dir }}"
+        virtualenv: /opt/tom-venv
+        extra_args: --force-reinstall --no-deps
+      changed_when: true
+    - name: Inventory for the runner (control API addresses)
+      ansible.builtin.copy:
+        src: inventory.yml
+        dest: "{{ repo_dir }}/infra/ansible/inventory.yml"
+        mode: "0644"
+    # Recursive: the cloned tag already carries docs/resultados/<scenario>/ (root-owned after the
+    # clone), and every run creates a new folder inside those.
+    - name: Results directory, with everything under it, owned by ec2-user
+      ansible.builtin.file:
+        path: "{{ repo_dir }}/docs/resultados"
+        state: directory
+        owner: ec2-user
+        recurse: true

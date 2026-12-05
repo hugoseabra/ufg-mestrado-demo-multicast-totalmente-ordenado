@@ -1,0 +1,11 @@
+---
+# ansible-playbook failure.yml -e node=or-b -e action=stop|start
+# Manual crash of a whole container (the runner uses POST /halt for X5).
+- name: Stop or start one replica
+  hosts: "{{ node | default('none') }}"
+  become: true
+  tasks:
+    - name: Change tom-node state
+      ansible.builtin.systemd_service:
+        name: tom-node
+        state: "{{ 'stopped' if action == 'stop' else 'started' }}"

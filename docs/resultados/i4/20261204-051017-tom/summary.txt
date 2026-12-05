@@ -1,0 +1,15 @@
+cenário: i4 — Slide 14 — ACKs overtake m1
+modo: tom
+alvo: aws com injeção
+resultado: convergiram
+pacotes: 12; multicasts: 1; pacotes por multicast: 12.0
+fila máxima: 1
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 603.7  p99 603.7
+réplica: saldo | hash do log | entregas
+  nó 1: 1100.00 | bc17fcd44aed | 1
+  nó 2: 1100.00 | bc17fcd44aed | 1
+  nó 3: 1100.00 | bc17fcd44aed | 1
+  nó 4: 1100.00 | bc17fcd44aed | 1
+invariantes: ok

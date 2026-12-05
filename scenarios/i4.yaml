@@ -1,0 +1,26 @@
+id: i4
+title: Slide 14 — ACKs overtake m1
+book: "§5.2, p. 262-264; slide 14"
+topology: four
+modes: [tom]
+aws_injection: true
+initial_clocks: {1: 5, 2: 4, 3: 8, 4: 7}
+network:
+  seed: 0
+  overrides:   # hundreds of ms so the arrival order is deterministic on EC2 too (design §7)
+    - {src: 1, dst: 2, ms: 100}
+    - {src: 1, dst: 3, ms: 300}
+    - {src: 1, dst: 4, ms: 500}
+    - {src: 2, dst: 3, ms: 100}
+    - {src: 2, dst: 4, ms: 100}
+    - {src: 3, dst: 4, ms: 100}
+    - {src: 2, dst: 1, ms: 100}
+    - {src: 3, dst: 1, ms: 100}
+    - {src: 4, dst: 1, ms: 100}
+    - {src: 3, dst: 2, ms: 100}
+    - {src: 4, dst: 2, ms: 100}
+    - {src: 4, dst: 3, ms: 100}
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
+expect:
+  tom: {timestamps: [6, 8, 11, 14]}

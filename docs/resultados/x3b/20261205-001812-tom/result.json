@@ -1,0 +1,238 @@
+{
+ "mode": "tom",
+ "packets": 112,
+ "multicasts": 2,
+ "meta": {
+  "scenario": "x3b",
+  "implicit_ack": false,
+  "injection": true,
+  "target": "aws",
+  "t0": 1796429885.7164853
+ },
+ "nodes": {
+  "1": {
+   "arrivals": [
+    [
+     12,
+     1
+    ],
+    [
+     1,
+     5
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 1,
+   "stopped": false,
+   "queue": []
+  },
+  "2": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "3": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "4": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "5": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "6": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "7": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "8": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     5
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "balance": "1111.00",
+   "log_hash": "17448711fa35e414f39a254da394a0af868636c7dc05ea344a5fd843625218b0",
+   "max_queue": 2,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  }
+ }
+}

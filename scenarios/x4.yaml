@@ -1,0 +1,16 @@
+id: x4
+title: One slow link (800 ms) slows delivery everywhere
+book: "§5.2, p. 264"
+topology: inter
+modes: [tom]
+aws_injection: true
+network:
+  seed: 0
+  overrides:
+    - {src: 1, dst: 5, ms: 800}
+    - {src: 5, dst: 1, ms: 800}
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}
+  - {at_ms: 0, node: 2, op: {type: interest, percent: "1"}}
+expect:
+  tom: {converge: true}

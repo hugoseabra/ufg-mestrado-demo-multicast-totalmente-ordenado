@@ -1,0 +1,17 @@
+id: x6
+title: Fig. 8.29 — different arrival order, same delivery order
+book: "§8.4, Fig. 8.29, p. 525-526"
+topology: inter
+modes: [naive, tom]
+workload:
+  - {at_ms: 0, node: 1, op: {type: deposit, amount: "100.00"}}    # m1
+  - {at_ms: 1, node: 1, op: {type: interest, percent: "1"}}       # m2
+  - {at_ms: 0, node: 5, op: {type: deposit, amount: "50.00"}}     # m3
+  - {at_ms: 1, node: 5, op: {type: interest, percent: "2"}}       # m4
+expect:
+  naive:
+    converge: false
+    arrival_first: {virginia: [1, 5], oregon: [5, 1]}
+  tom:
+    arrival_order_differs: true
+    arrival_first: {virginia: [1, 5], oregon: [5, 1]}
