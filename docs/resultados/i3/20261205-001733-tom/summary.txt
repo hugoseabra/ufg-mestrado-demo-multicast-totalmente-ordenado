@@ -1,0 +1,16 @@
+cenário: i3 — Two messages with the same timestamp
+modo: ordem total
+alvo: aws
+resultado: convergiram
+pacotes: 24; multicasts: 2; pacotes por multicast: 12.0
+fila máxima: 2
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 2: p50 1.9  p99 1.9
+  nó 3: p50 1.7  p99 1.7
+réplica: saldo | hash do log | entregas
+  nó 1: 1110.00 | 98ec4d6caadd | 2
+  nó 2: 1110.00 | 98ec4d6caadd | 2
+  nó 3: 1110.00 | 98ec4d6caadd | 2
+  nó 4: 1110.00 | 98ec4d6caadd | 2
+invariantes: ok
