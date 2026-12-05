@@ -1,7 +1,5 @@
 """Mutex nodes over a SimNetwork (E2)."""
 
-from __future__ import annotations
-
 from collections.abc import Callable
 
 from tom.app.mutex import Mutex

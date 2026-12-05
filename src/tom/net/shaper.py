@@ -4,8 +4,6 @@ Used by the simulator and, on EC2, by the node transport to inject delays
 deterministically (fixed seed) for the scenarios marked "Teste" in the PRD.
 """
 
-from __future__ import annotations
-
 import json
 import random
 from pathlib import Path

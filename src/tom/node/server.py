@@ -3,8 +3,6 @@
 Run: python -m tom.node.server --config /etc/tom/node.yaml
 """
 
-from __future__ import annotations
-
 import argparse
 import asyncio
 import logging

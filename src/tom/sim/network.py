@@ -1,7 +1,5 @@
 """Discrete-event network with virtual time in milliseconds (tests only)."""
 
-from __future__ import annotations
-
 import heapq
 import itertools
 from collections.abc import Callable

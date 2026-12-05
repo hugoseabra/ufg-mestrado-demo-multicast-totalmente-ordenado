@@ -7,8 +7,6 @@ receive could look earlier than its send; drawing rule: a receive is never
 drawn before its send (moved to send + EPS).
 """
 
-from __future__ import annotations
-
 from pathlib import Path
 
 from tom.runner.metrics import RunResult

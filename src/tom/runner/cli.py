@@ -1,7 +1,5 @@
 """Command line: ``python -m tom.runner.cli demo <id> --target {sim,aws} [--panel] [--record]``."""
 
-from __future__ import annotations
-
 import argparse
 import logging
 import sys

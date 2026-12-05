@@ -1,7 +1,5 @@
 """Scenario YAML format (PRD §7, "Formato de um cenário")."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal

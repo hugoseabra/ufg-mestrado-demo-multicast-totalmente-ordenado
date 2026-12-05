@@ -5,8 +5,6 @@ yet: with different link latencies an ACK can overtake the message it
 acknowledges (slide 14).
 """
 
-from __future__ import annotations
-
 import heapq
 from collections.abc import Callable
 

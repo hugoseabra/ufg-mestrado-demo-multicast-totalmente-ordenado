@@ -5,8 +5,6 @@ Accepted on input as a list of ``{src, dst, ms}`` (scenario YAML), a ``{"src->ds
 ``"src->dst"`` map, which JSON and YAML can hold.
 """
 
-from __future__ import annotations
-
 from typing import Annotated, Any
 
 from pydantic import BeforeValidator, PlainSerializer

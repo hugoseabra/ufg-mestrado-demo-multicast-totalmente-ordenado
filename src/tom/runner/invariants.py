@@ -1,7 +1,5 @@
 """Invariants of PRD §8. Each takes a RunResult and returns a list of violations."""
 
-from __future__ import annotations
-
 import itertools
 
 from tom.core.packet import MsgKey

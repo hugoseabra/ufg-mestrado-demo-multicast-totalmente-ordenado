@@ -1,7 +1,5 @@
 """Per-run report: events.jsonl, summary.txt (Portuguese) and spacetime.png (PRD §9)."""
 
-from __future__ import annotations
-
 import json
 import math
 import time

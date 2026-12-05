@@ -1,7 +1,5 @@
 """Run results and metrics shared by the simulator and the AWS runner."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 from decimal import Decimal
 

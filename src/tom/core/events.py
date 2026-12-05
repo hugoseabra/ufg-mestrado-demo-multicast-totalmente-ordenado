@@ -1,9 +1,7 @@
 """Observable events emitted by the middleware (used by reports and the panel)."""
 
-from __future__ import annotations
-
 from dataclasses import asdict, dataclass, field
-from typing import Literal
+from typing import Literal, Self
 
 from tom.core.packet import MsgKey, Packet
 
@@ -43,7 +41,7 @@ class Event:
         return d
 
     @classmethod
-    def from_dict(cls, d: dict) -> Event:
+    def from_dict(cls, d: dict) -> Self:
         """Rebuilds an event serialized by :meth:`to_dict`."""
         d = dict(d)
         for k in ("key", "ref"):
@@ -62,11 +60,11 @@ class Output:
     direct: list[tuple[int, Packet]] = field(default_factory=list)  # (destination, packet)
 
     @classmethod
-    def empty(cls) -> Output:
+    def empty(cls) -> Self:
         """Returns an output with nothing to send, deliver or report."""
         return cls([], [], [])
 
-    def extend(self, other: Output) -> None:
+    def extend(self, other: Self) -> None:
         """Appends everything from another output to this one."""
         self.send += other.send
         self.deliver += other.deliver

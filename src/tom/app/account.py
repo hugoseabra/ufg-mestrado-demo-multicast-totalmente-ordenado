@@ -5,8 +5,6 @@ Deposit and interest do not commute: deposit-then-interest on 1000.00 gives
 one applies the operations in the same order (PRD RF-08).
 """
 
-from __future__ import annotations
-
 import hashlib
 from decimal import ROUND_HALF_UP, Decimal
 

@@ -12,8 +12,6 @@ request are ignored, so a late ACK from a past round never blocks the head
 coordinated=False is the negative control (design §7): enter as soon as asked.
 """
 
-from __future__ import annotations
-
 import time
 from collections.abc import Callable
 

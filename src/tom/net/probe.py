@@ -5,8 +5,6 @@ Merge rows:    python -m tom.net.probe merge row-*.json --out docs/resultados/la
 One-way latency is estimated as p50(RTT) / 2.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import socket

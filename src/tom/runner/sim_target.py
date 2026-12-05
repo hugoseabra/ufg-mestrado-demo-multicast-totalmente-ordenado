@@ -1,7 +1,5 @@
 """Runs a scenario in the deterministic simulator."""
 
-from __future__ import annotations
-
 from typing import Literal, cast
 
 from tom.net.shaper import INTER_MS, INTRA_MS, LinkShaper

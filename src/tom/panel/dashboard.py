@@ -8,8 +8,6 @@ and balance; verdict in the footer.
     python -m tom.panel.dashboard replay docs/resultados/<id>/<run>/events.jsonl [--record]
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import time

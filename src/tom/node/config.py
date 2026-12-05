@@ -1,9 +1,7 @@
 """Node configuration (/etc/tom/node.yaml), validated with pydantic."""
 
-from __future__ import annotations
-
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -24,7 +22,7 @@ class ShaperConfig(BaseModel):
     first_packet_delay: LinkMap = Field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, d: dict | None) -> ShaperConfig:
+    def from_dict(cls, d: dict | None) -> Self:
         """Builds the settings from a YAML/JSON mapping (None means injection off)."""
         return cls.model_validate(d or {})
 
@@ -70,11 +68,11 @@ class NodeConfig(BaseModel):
         return host, self.protocol_port
 
     @classmethod
-    def from_dict(cls, d: dict) -> NodeConfig:
+    def from_dict(cls, d: dict) -> Self:
         """Builds a config from a parsed YAML/JSON mapping, ignoring unknown keys."""
         return cls.model_validate({**d, "peers": d.get("peers") or {}})
 
     @classmethod
-    def load(cls, path: str | Path) -> NodeConfig:
+    def load(cls, path: str | Path) -> Self:
         """Reads and validates a config file."""
         return cls.from_dict(yaml.safe_load(Path(path).read_text()))

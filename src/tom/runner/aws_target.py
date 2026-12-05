@@ -1,7 +1,5 @@
 """Runs a scenario on real nodes through their control API (EC2, or local processes in tests)."""
 
-from __future__ import annotations
-
 import logging
 import time
 from collections.abc import Callable

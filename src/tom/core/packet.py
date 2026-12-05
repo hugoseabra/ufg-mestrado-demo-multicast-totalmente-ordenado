@@ -1,10 +1,8 @@
 """Wire packet. Messages are totally ordered by (ts, sender) (§5.2, p. 262-263)."""
 
-from __future__ import annotations
-
 import json
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, Self
 
 MsgKey = tuple[int, int]  # (timestamp, sender id)
 PacketKind = Literal["MSG", "ACK", "ENTER", "RELEASE"]
@@ -51,7 +49,7 @@ class Packet:
         )
 
     @classmethod
-    def from_json(cls, s: str) -> Packet:
+    def from_json(cls, s: str) -> Self:
         """Parses a line produced by :meth:`to_json`."""
         d = json.loads(s)
         ref = d.get("ref")

@@ -1,7 +1,5 @@
 """A group of middleware instances wired to a SimNetwork (tests and demos in simulation)."""
 
-from __future__ import annotations
-
 from decimal import Decimal
 from typing import Literal, cast
 

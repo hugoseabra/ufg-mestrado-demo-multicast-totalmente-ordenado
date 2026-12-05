@@ -5,8 +5,6 @@ JSON packet per line. Multicast = reliable point-to-point sends over TCP, as
 the book describes (§8.4, p. 527).
 """
 
-from __future__ import annotations
-
 import asyncio
 import logging
 from collections.abc import Callable
