@@ -66,8 +66,10 @@ O passo a passo completo, de um computador sem nada instalado até os 13 cenári
 | Caminho | O que você precisa | O que você vê |
 | --- | --- | --- |
 | A. Só olhar | um navegador | as execuções na AWS já gravadas em [`docs/resultados/`](docs/resultados) |
-| B. No seu computador | Python 3.12, git e make | os 332 testes e os 13 cenários no simulador, com o mesmo painel do vídeo |
-| C. Na AWS | o caminho B, uma conta do AWS Academy Learner Lab, Terraform, Ansible e AWS CLI | os 13 cenários em 8 máquinas reais |
+| B. Tudo no seu computador | Python 3.12, git e make | os 332 testes e os 13 cenários num simulador, com o mesmo painel do vídeo |
+| C. Do seu computador, comandando 8 máquinas na AWS | o caminho B, uma conta do AWS Academy Learner Lab e, instalados no seu computador, Terraform, Ansible e AWS CLI | os 13 cenários em 8 máquinas reais |
+
+Nos três caminhos os comandos são digitados no terminal do seu computador; no caminho C, é dele que as máquinas da AWS são criadas e comandadas. O guia tem um desenho de [o que roda onde](docs/como-rodar.md#o-que-roda-onde) e a tabela de [todos os comandos `make`](docs/como-rodar.md#todos-os-comandos-make).
 
 O caminho B em quatro linhas:
 

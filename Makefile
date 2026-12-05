@@ -6,7 +6,7 @@ PYTHON          ?= python3
 AWS_LAB_PROFILE ?= aws-lab-ufg
 REF             ?= v0.1.6
 TOPOLOGY        ?= inter
-SCENARIO        ?= i1
+SCENARIO        ?=
 RUNS            ?= 20
 SSH_KEY         ?= ~/.ssh/tom-demo
 SIM_OUT         ?= resultados-sim
@@ -22,7 +22,7 @@ VA_A       = $$($(PYTHON) -c "import yaml;print(yaml.safe_load(open('$(INVENTORY
 SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR ec2-user@$(VA_A)
 IDS        = $(TF) output -json instance_ids | $(PYTHON) -c "import json,sys;print(' '.join(json.load(sys.stdin)['$(1)']))"
 
-.PHONY: help test lint format demo-sim check keys deploy wake update runner health measure demo demo-all divergence stop destroy
+.PHONY: help test lint format need-scenario demo-sim demo-sim-all check keys deploy wake update runner health measure demo demo-all divergence stop destroy
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -40,8 +40,22 @@ format:  ## apply ruff fixes and formatting
 	$(PYTHON) -m ruff check --fix src tests
 	$(PYTHON) -m ruff format src tests
 
-demo-sim:  ## run a scenario in the simulator, same panel as on AWS (writes to $(SIM_OUT)/): make demo-sim SCENARIO=x1
+# demo, demo-sim and divergence run ONE scenario; without SCENARIO they explain how to choose.
+need-scenario:
+	@test -n "$(SCENARIO)" || { \
+	  echo "Falta dizer qual cenário. Exemplos:"; \
+	  echo "  make $(firstword $(MAKECMDGOALS)) SCENARIO=x1    # um cenário"; \
+	  echo "  make demo-all                # os 13 na AWS, em sequência"; \
+	  echo "  make demo-sim-all            # os 13 no simulador, em sequência"; \
+	  echo "Cenários: $(SCENARIOS)"; \
+	  echo "O que cada um mostra: docs/roteiro-video.md"; \
+	  exit 1; }
+
+demo-sim: need-scenario  ## run ONE scenario in the simulator, same panel as on AWS (writes to $(SIM_OUT)/): make demo-sim SCENARIO=x1
 	$(PYTHON) -m tom.runner.cli demo $(SCENARIO) --target sim --panel --record --out $(SIM_OUT)
+
+demo-sim-all:  ## run the 13 scenarios in the simulator, in video order
+	@for s in $(SCENARIOS); do echo "=== $$s ==="; $(MAKE) --no-print-directory demo-sim SCENARIO=$$s || exit 1; done
 
 # -- AWS (Learner Lab) --------------------------------------------------------------------
 check:  ## tools, SSH key and lab credentials
@@ -78,7 +92,7 @@ update: check  ## install a new tag on the running fleet: git push origin v0.1.x
 	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 	$(MAKE) health
 
-runner:  ## reinstall only the runner and panel on va-a (also repairs the results folder permissions)
+runner:  ## reinstall only the runner and panel on va-a, from this computer (also repairs the results folder permissions)
 	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 
 health:  ## GET /health on every node, from va-a
@@ -87,16 +101,16 @@ health:  ## GET /health on every node, from va-a
 measure:  ## latency matrix -> docs/resultados/latency-matrix.json
 	$(PLAYBOOK) measure.yml
 
-demo:  ## run a scenario on AWS with the panel: make demo SCENARIO=x1
+demo: need-scenario  ## run ONE scenario on the 8 AWS nodes (fired from va-a), show the panel here and bring the new result folders back: make demo SCENARIO=x1
 	$(SSH) -t "cd /opt/tom && /opt/tom-venv/bin/python -m tom.runner.cli demo $(SCENARIO) --target aws --panel --record --inventory infra/ansible/inventory.yml --out docs/resultados"
-	rsync -az -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
+	rsync -az --ignore-existing -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
 
-demo-all:  ## run every scenario in video order: make demo-all [SCENARIOS="x3a x3b"]
+demo-all:  ## run the 13 scenarios on AWS, in video order (or a few: make demo-all SCENARIOS="x3a x3b")
 	@for s in $(SCENARIOS); do echo "=== $$s ==="; $(MAKE) --no-print-directory demo SCENARIO=$$s || exit 1; done
 
-divergence:  ## naive divergence rate over RUNS runs (hypothesis 1): make divergence SCENARIO=x1 RUNS=20
+divergence: need-scenario  ## naive divergence rate over RUNS runs (hypothesis 1): make divergence SCENARIO=x1 RUNS=20
 	$(SSH) "cd /opt/tom && /opt/tom-venv/bin/python -m tom.runner.cli divergence $(SCENARIO) --target aws --runs $(RUNS) --inventory infra/ansible/inventory.yml --out docs/resultados"
-	rsync -az -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
+	rsync -az --ignore-existing -e "ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR" ec2-user@$(VA_A):/opt/tom/docs/resultados/ docs/resultados/
 
 stop:  ## stop the instances (no Elastic IP: nothing billed for addresses while stopped)
 	$(WITH_AWS) aws ec2 stop-instances --region us-east-1 --instance-ids $$($(call IDS,us-east-1)) >/dev/null

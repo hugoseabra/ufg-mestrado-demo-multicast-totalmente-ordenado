@@ -16,7 +16,9 @@ Leitura do painel (uma coluna por réplica): **relógio** é o relógio de Lampo
    ```
 3. Terminal em tela cheia, fonte grande. O `make demo` já usa o modo de gravação (`--record`): colunas compactas para caber os 8 nós.
 
-Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>` (mesmo painel, tempos simulados).
+Cada bloco abaixo roda **um** cenário, com `make demo SCENARIO=<id>`. Para rodar os 13 em sequência, na ordem deste roteiro: `make demo-all`.
+
+Para ensaiar sem AWS, qualquer bloco funciona com `make demo-sim SCENARIO=<id>` (mesmo painel, tempos simulados); os 13 de uma vez, com `make demo-sim-all`.
 
 É a primeira vez neste computador? O passo a passo completo, da instalação ao `make deploy`, está em [`como-rodar.md`](como-rodar.md).
 

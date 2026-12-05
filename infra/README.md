@@ -2,14 +2,16 @@
 
 Oito instâncias EC2 `t3.micro`, uma réplica por máquina: quatro na Virgínia (`us-east-1`, nós 1–4, `va-a` a `va-d`) e quatro no Oregon (`us-west-2`, nós 5–8, `or-a` a `or-d`), uma por zona de disponibilidade. O Terraform cria as máquinas; o Ansible instala e configura cada réplica; o `make` junta tudo.
 
-**Para rodar**, siga o passo a passo em [`docs/como-rodar.md`](../docs/como-rodar.md), caminho C: ferramentas, credenciais do lab, `make deploy`, cenários, `make stop`, e a tabela de problemas e soluções. Este README explica como a infraestrutura funciona por dentro.
+**Para rodar**, siga o passo a passo em [`docs/como-rodar.md`](../docs/como-rodar.md), caminho C: ferramentas, credenciais do lab, `make deploy`, cenários, `make stop`, e a tabela de problemas e soluções. O que cada comando `make` faz e onde ele age está na tabela [Todos os comandos `make`](../docs/como-rodar.md#todos-os-comandos-make). Este README explica como a infraestrutura funciona por dentro.
+
+Todas as ferramentas (Terraform, Ansible, AWS CLI) rodam **no seu computador** e agem sobre as máquinas da AWS pela internet; ninguém precisa entrar nelas à mão.
 
 ## O que o `make deploy` faz
 
 1. `make check`: confere as ferramentas, a chave SSH, as credenciais do lab e se a tag `REF` existe no GitHub.
 2. `terraform apply`: cria 8 instâncias, 2 pares de chave, 2 grupos de segurança e 4 regras, e grava o inventário em `infra/ansible/inventory.yml`.
 3. `site.yml`: espera o SSH, instala Docker e git, confere o NTP (diferença menor que 5 ms), clona a tag `REF`, gera a imagem e sobe o serviço `tom-node` em cada máquina.
-4. `panel.yml`: instala o runner e o painel em `va-a`, de onde os cenários são disparados.
+4. `panel.yml`: instala o runner e o painel em `va-a`, de onde os cenários são disparados, e deixa a pasta de resultados gravável pelo usuário `ec2-user`. Para refazer só este passo: `make runner`.
 5. `make health`: pergunta a cada nó se está no ar.
 
 O `make wake` refaz os passos 2 a 5 depois de ligar as instâncias, porque sem Elastic IP os endereços mudam a cada vez que elas são ligadas.

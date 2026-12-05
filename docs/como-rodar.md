@@ -5,14 +5,56 @@ Este guia leva de um computador sem nada instalado até os 13 cenários rodando.
 | Caminho | O que você precisa | O que você vê |
 | --- | --- | --- |
 | [A. Só olhar](#caminho-a--só-olhar-nada-para-instalar) | um navegador | as execuções feitas na AWS, já gravadas no repositório |
-| [B. No seu computador](#caminho-b--no-seu-computador-só-python) | Python 3.12, git e make | os 332 testes e os 13 cenários no simulador, com o mesmo painel do vídeo |
-| [C. Na AWS](#caminho-c--na-aws-8-máquinas-em-duas-regiões) | o caminho B, uma conta do AWS Academy Learner Lab, Terraform, Ansible e AWS CLI | os 13 cenários em 8 máquinas reais, 4 na Virgínia e 4 no Oregon |
+| [B. Tudo no seu computador](#caminho-b--tudo-no-seu-computador-só-python) | Python 3.12, git e make | os 332 testes e os 13 cenários num simulador, com o mesmo painel do vídeo |
+| [C. Do seu computador, comandando 8 máquinas na AWS](#caminho-c--do-seu-computador-comandando-8-máquinas-na-aws) | o caminho B, uma conta do AWS Academy Learner Lab e, **instalados no seu computador**, Terraform, Ansible e AWS CLI | os 13 cenários em 8 máquinas reais, 4 na Virgínia e 4 no Oregon |
 
 O protocolo que roda em B e em C é o mesmo código ([`src/tom/core`](../src/tom/core)). Muda só a rede: simulada em B, real em C.
 
-Sistema operacional: macOS ou Linux. No Windows, use o WSL. Todos os comandos rodam no terminal, na raiz do repositório.
+Sistema operacional do seu computador: macOS ou Linux. No Windows, use o WSL. Todos os comandos deste guia são digitados no terminal do seu computador, na raiz do repositório.
 
 Cada passo abaixo tem três partes: o **comando**, **o que aparece** quando deu certo e, quando houver, **se der erro**.
+
+---
+
+## O que roda onde
+
+Em todos os caminhos, **você digita os comandos no terminal do seu computador**. Ninguém precisa entrar nas máquinas da AWS nem instalar nada nelas à mão.
+
+- **Caminho B:** tudo acontece no seu computador. As réplicas são simuladas dentro de um único programa Python. Nada sai da sua máquina e nada é criado na AWS.
+- **Caminho C:** o seu computador vira o painel de controle. As ferramentas (Terraform, Ansible, AWS CLI) ficam instaladas **nele**, e a partir dele criam e configuram, pela internet, 8 máquinas na AWS. As réplicas rodam lá; você continua digitando aqui.
+
+```
+ SEU COMPUTADOR                          AWS
+┌───────────────────────────┐          ┌─ Virgínia (us-east-1) ─────────────────────┐
+│ você digita: make ...     │          │ va-a   réplica 1 + runner e painel         │
+│                           │  SSH     │ va-b   réplica 2                           │
+│ instalados aqui:          │ ───────► │ va-c   réplica 3                           │
+│  Python 3.12 e o projeto  │          │ va-d   réplica 4                           │
+│  Terraform                │          └────────────────────────────────────────────┘
+│  Ansible                  │          ┌─ Oregon (us-west-2) ───────────────────────┐
+│  AWS CLI                  │          │ or-a .. or-d   réplicas 5 a 8              │
+└───────────────────────────┘          └────────────────────────────────────────────┘
+```
+
+Quem faz o quê no caminho C:
+
+| Peça | Onde fica | O que faz |
+| --- | --- | --- |
+| `make` | no seu computador | junta tudo: cada alvo chama as ferramentas abaixo na ordem certa |
+| Terraform | no seu computador | pede à AWS para criar (ou apagar) as 8 máquinas |
+| Ansible | no seu computador | entra em cada máquina por SSH e instala o Docker, o código e a réplica |
+| AWS CLI | no seu computador | liga e desliga as máquinas |
+| Réplica (`tom-node`) | em cada uma das 8 máquinas, num contêiner Docker | executa o protocolo e conversa com as outras sete |
+| Runner e painel | na máquina `va-a` | disparam um cenário nas 8 réplicas, recolhem os resultados e desenham o painel |
+
+O que acontece quando você roda `make demo SCENARIO=x1` no seu computador:
+
+1. O `make` abre uma conexão SSH com `va-a`.
+2. Em `va-a`, o runner manda as operações do cenário para as 8 réplicas e espera elas terminarem.
+3. O resumo e o painel aparecem **no seu terminal**, pela conexão SSH.
+4. As pastas novas de resultado são copiadas de `va-a` para `docs/resultados/` no seu computador.
+
+O runner fica em `va-a`, e não no seu computador, porque as réplicas só aceitam comandos vindos de `va-a`, e porque assim a sua internet não entra na medição dos tempos.
 
 ---
 
@@ -28,9 +70,9 @@ Cada passo abaixo tem três partes: o **comando**, **o que aparece** quando deu 
 
 ---
 
-## Caminho B — no seu computador (só Python)
+## Caminho B — tudo no seu computador (só Python)
 
-Cerca de cinco minutos. Não usa AWS nem cria nada fora da pasta do projeto.
+Cerca de cinco minutos. As 8 réplicas são simuladas dentro de um programa Python: não usa AWS, não precisa de internet depois da instalação e não cria nada fora da pasta do projeto.
 
 ### B1. Conferir o Python
 
@@ -65,6 +107,8 @@ Cerca de cinco minutos. Não usa AWS nem cria nada fora da pasta do projeto.
 
 ### B5. Rodar um cenário no simulador
 
+Cada execução roda **um** cenário, o que você indicar em `SCENARIO=`. Os 13 identificadores são `i1 i2 i3 i4 x1 x2 x3a x3b x4 x5 x6 e1 e2`; o que cada um mostra está na [lista do README](../README.md#cenários).
+
 - **Comando:** `make demo-sim SCENARIO=x1`
 - **O que aparece:** primeiro o resumo de cada modo, depois o painel, com uma coluna por réplica. No X1, o bloco **sem ordenação** termina com saldos diferentes e o veredito *divergiram*; o bloco **ordem total**, com o mesmo saldo nas oito e *convergiram*:
   ```
@@ -86,43 +130,44 @@ Cerca de cinco minutos. Não usa AWS nem cria nada fora da pasta do projeto.
 
 ### B6. Rodar os 13 cenários
 
-- **Comando:**
-  ```
-  for s in i1 x1 i2 x6 x2 x4 i4 i3 x3a x3b x5 e1 e2; do make demo-sim SCENARIO=$s; done
-  ```
-- **O que aparece:** o mesmo formato, um cenário depois do outro. O que observar em cada um está no [`docs/roteiro-video.md`](roteiro-video.md), bloco a bloco, na mesma ordem.
+- **Comando:** `make demo-sim-all`
+- **O que aparece:** o mesmo formato, um cenário depois do outro, cada um precedido de uma linha `=== x1 ===`. O que observar em cada um está no [`docs/roteiro-video.md`](roteiro-video.md), bloco a bloco, na mesma ordem.
 - **Onde ficam os arquivos:** em `resultados-sim/<cenário>/<data-hora>-<modo>/`, uma pasta que o git ignora. As execuções da AWS ficam separadas, em `docs/resultados/`.
 - **Diferença para a AWS:** no simulador os tempos são fixos (35 ms entre regiões, entrega em 70 ms); na AWS são medidos (30 ms e cerca de 60 ms). A ordem das entregas, os saldos e os vereditos são os mesmos.
 
 ---
 
-## Caminho C — na AWS (8 máquinas em duas regiões)
+## Caminho C — do seu computador, comandando 8 máquinas na AWS
 
-Faça primeiro o caminho B: os comandos abaixo usam o mesmo ambiente `(.venv)`.
+Você continua digitando tudo no terminal do seu computador. A diferença para o caminho B é que agora as réplicas rodam em 8 máquinas de verdade na AWS, criadas e configuradas a partir daqui. Veja [O que roda onde](#o-que-roda-onde).
+
+Faça primeiro o caminho B: os comandos abaixo usam o mesmo ambiente `(.venv)` e a mesma pasta do projeto.
 
 É preciso uma conta do **AWS Academy Learner Lab**. A infraestrutura foi escrita para ela: usa o perfil de instância `LabInstanceProfile` e as regiões `us-east-1` e `us-west-2`, as duas que o lab permite. Numa conta AWS comum seria preciso ajustar `iam_instance_profile` em [`infra/terraform/modules/region/main.tf`](../infra/terraform/modules/region/main.tf); isso não foi testado.
 
-### C1. Instalar as ferramentas (uma vez)
+### C1. Instalar as ferramentas no seu computador (uma vez)
+
+As três ferramentas abaixo são instaladas **no seu computador**, não na AWS. Nas máquinas da AWS, quem instala o que é preciso (Docker, git, o código) é o Ansible, sozinho, no passo C5.
 
 | Ferramenta | Instalação no macOS | Para quê |
 | --- | --- | --- |
-| Terraform ≥ 1.5 | `brew install terraform` | cria e apaga as instâncias |
-| Ansible | `brew install ansible` | configura cada réplica por SSH |
-| AWS CLI v2 | `brew install awscli` | liga e desliga as instâncias |
-| rsync e ssh | já vêm no sistema | trazem os resultados de volta |
+| Terraform ≥ 1.5 | `brew install terraform` | cria e apaga as máquinas na AWS |
+| Ansible | `brew install ansible` | entra em cada máquina por SSH e instala a réplica |
+| AWS CLI v2 | `brew install awscli` | liga e desliga as máquinas |
+| rsync e ssh | já vêm no sistema | conectam em `va-a` e trazem os resultados de volta |
 
 No Linux, instale as mesmas quatro pelo gerenciador da distribuição ou pelas páginas oficiais de cada ferramenta.
 
 ### C2. Criar a chave SSH (uma vez)
 
 - **Comando:** `make keys`
-- **O que aparece:** os arquivos `~/.ssh/tom-demo` e `~/.ssh/tom-demo.pub`. Se já existirem, nada muda.
+- **O que aparece:** os arquivos `~/.ssh/tom-demo` e `~/.ssh/tom-demo.pub` no seu computador. Se já existirem, nada muda. É com essa chave que o seu computador entra nas máquinas da AWS.
 
 ### C3. Ligar o lab e colar as credenciais (a cada sessão, cerca de 4 horas)
 
 1. Em awsacademy.instructure.com, abra o curso do **AWS Academy Learner Lab** → *Modules* → *Launch AWS Academy Learner Lab* → **Start Lab**, e espere o indicador ficar verde.
 2. Clique em **AWS Details** → *AWS CLI: Show* e copie o bloco inteiro.
-3. Cole em `~/.aws/credentials`, **sob o cabeçalho `[aws-lab-ufg]`**, substituindo o bloco anterior se houver:
+3. No seu computador, cole em `~/.aws/credentials`, **sob o cabeçalho `[aws-lab-ufg]`**, substituindo o bloco anterior se houver:
    ```
    [aws-lab-ufg]
    aws_access_key_id=...
@@ -141,20 +186,25 @@ As chaves não vão para o repositório. Para usar outro nome de perfil: `make <
 ### C5. Criar e configurar as 8 máquinas
 
 - **Comando:** `make deploy`
-- **O que aparece:** o Terraform cria as 8 instâncias, o Ansible instala e sobe uma réplica em cada uma e, no fim, saem oito linhas, uma por nó, terminando em `200`. Leva alguns minutos.
+- **O que acontece:** do seu computador, o Terraform cria as 8 máquinas na AWS; depois o Ansible entra em cada uma por SSH, instala o Docker, baixa o código do GitHub e sobe a réplica; por último instala o runner e o painel em `va-a`.
+- **O que aparece:** as mensagens do Terraform e do Ansible e, no fim, oito linhas, uma por réplica, terminando em `200`. Leva alguns minutos.
 - **Se der erro no meio:** corrija a causa e rode `make deploy` de novo; ele continua de onde parou, sem recriar o que já existe.
 
 O que cada etapa do `make deploy` faz está em [`infra/README.md`](../infra/README.md).
 
 ### C6. Rodar os cenários
 
+Como no simulador, `make demo` roda **um** cenário por vez, o que você indicar. Para os 13 de uma vez, use `make demo-all`.
+
 - **Comando:**
   ```
-  make demo SCENARIO=x1      # um cenário
-  make demo-all              # os 13, na ordem do vídeo
+  make demo SCENARIO=x1                # um cenário
+  make demo-all                        # os 13 em sequência, na ordem do vídeo
+  make demo-all SCENARIOS="x3a x3b"    # só alguns, em sequência
   ```
+- **O que acontece:** o seu computador conecta em `va-a` por SSH; de lá, o runner dispara o cenário nas 8 réplicas; o resultado volta para o seu terminal.
 - **O que aparece:** os mesmos resumos e o mesmo painel do caminho B, agora com `alvo: aws` no resumo e tempos reais. O que observar em cada cenário está no [`docs/roteiro-video.md`](roteiro-video.md).
-- **Onde ficam os arquivos:** cada execução cria uma pasta nova em `docs/resultados/<cenário>/<data-hora>-<modo>/`, trazida de volta para o seu computador.
+- **Onde ficam os arquivos:** cada execução cria uma pasta nova em `docs/resultados/<cenário>/<data-hora>-<modo>/`, copiada de `va-a` para o seu computador ao fim de cada execução.
 
 Opcionais: `make measure` mede a latência entre todos os pares de máquinas; `make divergence SCENARIO=x1 RUNS=20` repete o cenário sem ordenação 20 vezes e conta quantas divergiram.
 
@@ -167,6 +217,35 @@ Opcionais: `make measure` mede a latência entre todos os pares de máquinas; `m
 | Fim do trabalho | `make destroy` | apaga tudo o que o Terraform criou |
 
 Rode `make stop` sempre que terminar: instância ligada consome o crédito do lab.
+
+---
+
+## Todos os comandos `make`
+
+Todos são digitados no seu computador, na raiz do repositório. `make demo`, `make demo-sim` e `make divergence` pedem o cenário em `SCENARIO=`; sem ele, mostram a lista e não rodam nada. A coluna "Onde age" diz o que cada um toca.
+
+| Comando | O que faz | Onde age | Precisa das credenciais do lab? |
+| --- | --- | --- | --- |
+| `make help` | lista os alvos | seu computador | não |
+| `make test` | roda os 332 testes | seu computador | não |
+| `make lint` | confere estilo e tipos (ruff e mypy) | seu computador | não |
+| `make demo-sim SCENARIO=x1` | roda **um** cenário no simulador e mostra o painel | seu computador | não |
+| `make demo-sim-all` | roda os 13 cenários no simulador, em sequência | seu computador | não |
+| `make keys` | cria a chave SSH `~/.ssh/tom-demo`, se não existir | seu computador | não |
+| `make check` | confere ferramentas, chave, credenciais e a tag no GitHub | seu computador (consulta a AWS e o GitHub) | sim |
+| `make deploy` | cria as 8 máquinas e instala tudo nelas | AWS, a partir do seu computador | sim |
+| `make wake` | liga as máquinas paradas, relê os IPs e reconfigura | AWS, a partir do seu computador | sim |
+| `make stop` | para as 8 máquinas | AWS | sim |
+| `make destroy` | apaga tudo o que foi criado | AWS | sim |
+| `make health` | pergunta a cada réplica se está no ar | as 8 máquinas, via `va-a` | não |
+| `make demo SCENARIO=x1` | roda **um** cenário nas 8 réplicas, mostra o painel e traz as pastas novas de resultado | as 8 máquinas, via `va-a` | não |
+| `make demo-all` | roda os 13 cenários em sequência | as 8 máquinas, via `va-a` | não |
+| `make divergence SCENARIO=x1 RUNS=20` | repete o cenário sem ordenação e conta as divergências | as 8 máquinas, via `va-a` | não |
+| `make measure` | mede a latência entre todos os pares de máquinas | as 8 máquinas | não |
+| `make runner` | reinstala só o runner e o painel em `va-a` e acerta as permissões da pasta de resultados | `va-a` | não |
+| `make update REF=v0.1.x` | instala outra tag do código nas 8 máquinas | as 8 máquinas | sim |
+
+Os comandos que não precisam das credenciais usam só a chave SSH. As máquinas têm de estar ligadas (`make deploy` ou `make wake`).
 
 ---
 
