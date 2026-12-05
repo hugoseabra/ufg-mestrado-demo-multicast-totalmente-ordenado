@@ -1,0 +1,18 @@
+cenário: e2 — Mutual exclusion — the eight nodes ask for the critical section at once
+modo: sem ordenação
+alvo: aws
+resultado: exclusão mútua violada
+pacotes: 0; multicasts: 8; pacotes por multicast: 0.0
+fila máxima: 0
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+réplica: saldo | hash do log | entregas
+  nó 1: None | d6b5915c4605 | 1
+  nó 2: None | 673aeeb08cfb | 1
+  nó 3: None | 85f2ef987b76 | 1
+  nó 4: None | 492ab00bbe71 | 1
+  nó 5: None | 6669b8482999 | 1
+  nó 6: None | 62325dfc1fc6 | 1
+  nó 7: None | 3d5f0fd83860 | 1
+  nó 8: None | 546201ca8103 | 1
+invariantes: ok

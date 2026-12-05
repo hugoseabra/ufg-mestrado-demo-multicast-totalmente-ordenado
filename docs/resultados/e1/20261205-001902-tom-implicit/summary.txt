@@ -1,0 +1,18 @@
+cenário: e1 — Implicit ACK — the I2 burst with implicit_ack off, then on
+modo: ordem total (ACK implícito)
+alvo: aws
+resultado: convergiram
+pacotes: 2094; multicasts: 200; pacotes por multicast: 10.5
+fila máxima: 84
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 11.7  p99 14.6
+  nó 2: p50 9.9  p99 13.2
+  nó 3: p50 12.7  p99 15.0
+  nó 4: p50 10.2  p99 13.6
+réplica: saldo | hash do log | entregas
+  nó 1: 4417.05 | d57d39683fe8 | 200
+  nó 2: 4417.05 | d57d39683fe8 | 200
+  nó 3: 4417.05 | d57d39683fe8 | 200
+  nó 4: 4417.05 | d57d39683fe8 | 200
+invariantes: ok

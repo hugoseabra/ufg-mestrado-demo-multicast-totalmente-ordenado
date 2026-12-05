@@ -1,0 +1,19 @@
+cenário: x2 — The cost is the slowest path — neighbor waits for Oregon
+modo: ordem total
+alvo: aws
+resultado: convergiram
+pacotes: 56; multicasts: 1; pacotes por multicast: 56.0
+fila máxima: 1
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 62.7  p99 62.7
+réplica: saldo | hash do log | entregas
+  nó 1: 1100.00 | d6b5915c4605 | 1
+  nó 2: 1100.00 | d6b5915c4605 | 1
+  nó 3: 1100.00 | d6b5915c4605 | 1
+  nó 4: 1100.00 | d6b5915c4605 | 1
+  nó 5: 1100.00 | d6b5915c4605 | 1
+  nó 6: 1100.00 | d6b5915c4605 | 1
+  nó 7: 1100.00 | d6b5915c4605 | 1
+  nó 8: 1100.00 | d6b5915c4605 | 1
+invariantes: ok

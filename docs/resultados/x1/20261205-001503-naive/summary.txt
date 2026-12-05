@@ -1,0 +1,21 @@
+cenário: x1 — Fig. 5.9 across regions
+modo: sem ordenação
+alvo: aws
+resultado: divergiram
+tentativa: 1 (semente -)
+pacotes: 14; multicasts: 2; pacotes por multicast: 7.0
+fila máxima: 0
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 0.0  p99 0.0
+  nó 5: p50 0.0  p99 0.0
+réplica: saldo | hash do log | entregas
+  nó 1: 1111.00 | fe3a3e4b380e | 2
+  nó 2: 1111.00 | fe3a3e4b380e | 2
+  nó 3: 1111.00 | fe3a3e4b380e | 2
+  nó 4: 1111.00 | fe3a3e4b380e | 2
+  nó 5: 1110.00 | 7fd8414436b4 | 2
+  nó 6: 1110.00 | 7fd8414436b4 | 2
+  nó 7: 1110.00 | 7fd8414436b4 | 2
+  nó 8: 1110.00 | 7fd8414436b4 | 2
+invariantes: ok

@@ -1,0 +1,20 @@
+cenário: x6 — Fig. 8.29 — different arrival order, same delivery order
+modo: ordem total
+alvo: aws
+resultado: convergiram
+pacotes: 224; multicasts: 4; pacotes por multicast: 56.0
+fila máxima: 4
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 62.6  p99 62.7
+  nó 5: p50 62.9  p99 63.0
+réplica: saldo | hash do log | entregas
+  nó 1: 1184.73 | e45d356e531e | 4
+  nó 2: 1184.73 | e45d356e531e | 4
+  nó 3: 1184.73 | e45d356e531e | 4
+  nó 4: 1184.73 | e45d356e531e | 4
+  nó 5: 1184.73 | e45d356e531e | 4
+  nó 6: 1184.73 | e45d356e531e | 4
+  nó 7: 1184.73 | e45d356e531e | 4
+  nó 8: 1184.73 | e45d356e531e | 4
+invariantes: ok

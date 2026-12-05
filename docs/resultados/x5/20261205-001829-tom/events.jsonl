@@ -1,0 +1,192 @@
+{"kind": "SEND", "node": 1, "clock": 1, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8003452, "peer": null, "ref": null}
+{"kind": "QUEUED", "node": 1, "clock": 1, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8003566, "peer": null, "ref": null}
+{"kind": "RECV", "node": 4, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8011842, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 4, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8011935, "peer": null, "ref": null}
+{"kind": "SEND", "node": 4, "clock": 3, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.8012037, "peer": null, "ref": [1, 1]}
+{"kind": "RECV", "node": 2, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8012044, "peer": 1, "ref": null}
+{"kind": "RECV", "node": 3, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8012097, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 2, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8012133, "peer": null, "ref": null}
+{"kind": "QUEUED", "node": 3, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8012185, "peer": null, "ref": null}
+{"kind": "SEND", "node": 2, "clock": 3, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.8012235, "peer": null, "ref": [1, 1]}
+{"kind": "SEND", "node": 3, "clock": 3, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.8012285, "peer": null, "ref": [1, 1]}
+{"kind": "RECV", "node": 3, "clock": 4, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.8016996, "peer": 2, "ref": [1, 1]}
+{"kind": "RECV", "node": 1, "clock": 4, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.801767, "peer": 2, "ref": [1, 1]}
+{"kind": "RECV", "node": 2, "clock": 4, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.801853, "peer": 3, "ref": [1, 1]}
+{"kind": "RECV", "node": 1, "clock": 5, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.8018541, "peer": 3, "ref": [1, 1]}
+{"kind": "RECV", "node": 4, "clock": 4, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.8018668, "peer": 2, "ref": [1, 1]}
+{"kind": "RECV", "node": 1, "clock": 6, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.8019252, "peer": 4, "ref": [1, 1]}
+{"kind": "RECV", "node": 3, "clock": 5, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.801948, "peer": 4, "ref": [1, 1]}
+{"kind": "RECV", "node": 4, "clock": 5, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.8020406, "peer": 3, "ref": [1, 1]}
+{"kind": "RECV", "node": 2, "clock": 5, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.802086, "peer": 4, "ref": [1, 1]}
+{"kind": "RECV", "node": 8, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8281903, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 8, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.828199, "peer": null, "ref": null}
+{"kind": "SEND", "node": 8, "clock": 3, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.8282084, "peer": null, "ref": [1, 1]}
+{"kind": "RECV", "node": 6, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8284147, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 6, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8284338, "peer": null, "ref": null}
+{"kind": "RECV", "node": 7, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8284378, "peer": 1, "ref": null}
+{"kind": "SEND", "node": 6, "clock": 3, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.828444, "peer": null, "ref": [1, 1]}
+{"kind": "QUEUED", "node": 7, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8284504, "peer": null, "ref": null}
+{"kind": "SEND", "node": 7, "clock": 3, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8284655, "peer": null, "ref": [1, 1]}
+{"kind": "RECV", "node": 8, "clock": 4, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.8288307, "peer": 2, "ref": [1, 1]}
+{"kind": "RECV", "node": 6, "clock": 4, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.8289378, "peer": 8, "ref": [1, 1]}
+{"kind": "RECV", "node": 5, "clock": 4, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.829001, "peer": 8, "ref": [1, 1]}
+{"kind": "RECV", "node": 6, "clock": 5, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.829029, "peer": 2, "ref": [1, 1]}
+{"kind": "RECV", "node": 7, "clock": 4, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.8290708, "peer": 8, "ref": [1, 1]}
+{"kind": "RECV", "node": 8, "clock": 5, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.8291123, "peer": 4, "ref": [1, 1]}
+{"kind": "RECV", "node": 5, "clock": 5, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.8291373, "peer": 6, "ref": [1, 1]}
+{"kind": "RECV", "node": 7, "clock": 5, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.8291512, "peer": 6, "ref": [1, 1]}
+{"kind": "RECV", "node": 6, "clock": 6, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8291717, "peer": 7, "ref": [1, 1]}
+{"kind": "RECV", "node": 8, "clock": 6, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.8291929, "peer": 6, "ref": [1, 1]}
+{"kind": "RECV", "node": 7, "clock": 6, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.8292806, "peer": 2, "ref": [1, 1]}
+{"kind": "RECV", "node": 8, "clock": 7, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8292825, "peer": 7, "ref": [1, 1]}
+{"kind": "RECV", "node": 7, "clock": 7, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.8293426, "peer": 3, "ref": [1, 1]}
+{"kind": "RECV", "node": 5, "clock": 6, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8294475, "peer": 7, "ref": [1, 1]}
+{"kind": "RECV", "node": 5, "clock": 7, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.8306918, "peer": 4, "ref": [1, 1]}
+{"kind": "RECV", "node": 6, "clock": 7, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.834029, "peer": 3, "ref": [1, 1]}
+{"kind": "RECV", "node": 6, "clock": 8, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.8345225, "peer": 4, "ref": [1, 1]}
+{"kind": "RECV", "node": 7, "clock": 8, "key": [3, 4], "packet_kind": "ACK", "wall": 1796429902.8349109, "peer": 4, "ref": [1, 1]}
+{"kind": "RECV", "node": 5, "clock": 8, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8352523, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 5, "clock": 8, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.83526, "peer": null, "ref": null}
+{"kind": "SEND", "node": 5, "clock": 9, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.83527, "peer": null, "ref": [1, 1]}
+{"kind": "RECV", "node": 6, "clock": 10, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.8358643, "peer": 5, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 6, "clock": 10, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8358781, "peer": null, "ref": null}
+{"kind": "RECV", "node": 8, "clock": 10, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.83594, "peer": 5, "ref": [1, 1]}
+{"kind": "RECV", "node": 7, "clock": 10, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.8360898, "peer": 5, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 7, "clock": 10, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8361094, "peer": null, "ref": null}
+{"kind": "RECV", "node": 5, "clock": 10, "key": [3, 2], "packet_kind": "ACK", "wall": 1796429902.8361528, "peer": 2, "ref": [1, 1]}
+{"kind": "RECV", "node": 5, "clock": 11, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.8364186, "peer": 3, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 5, "clock": 11, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8364315, "peer": null, "ref": null}
+{"kind": "RECV", "node": 8, "clock": 11, "key": [3, 3], "packet_kind": "ACK", "wall": 1796429902.8364398, "peer": 3, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 8, "clock": 11, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8364537, "peer": null, "ref": null}
+{"kind": "RECV", "node": 3, "clock": 6, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.8563511, "peer": 6, "ref": [1, 1]}
+{"kind": "RECV", "node": 2, "clock": 6, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.8564968, "peer": 6, "ref": [1, 1]}
+{"kind": "RECV", "node": 3, "clock": 7, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8565094, "peer": 7, "ref": [1, 1]}
+{"kind": "RECV", "node": 2, "clock": 7, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8566282, "peer": 7, "ref": [1, 1]}
+{"kind": "RECV", "node": 1, "clock": 7, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8566926, "peer": 7, "ref": [1, 1]}
+{"kind": "RECV", "node": 4, "clock": 6, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.8567748, "peer": 6, "ref": [1, 1]}
+{"kind": "RECV", "node": 1, "clock": 8, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.8609753, "peer": 8, "ref": [1, 1]}
+{"kind": "RECV", "node": 1, "clock": 9, "key": [3, 6], "packet_kind": "ACK", "wall": 1796429902.8622863, "peer": 6, "ref": [1, 1]}
+{"kind": "RECV", "node": 1, "clock": 10, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.862897, "peer": 5, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 1, "clock": 10, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.862911, "peer": null, "ref": null}
+{"kind": "RECV", "node": 3, "clock": 10, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.8629432, "peer": 5, "ref": [1, 1]}
+{"kind": "RECV", "node": 3, "clock": 11, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.8630557, "peer": 8, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 3, "clock": 11, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.863067, "peer": null, "ref": null}
+{"kind": "RECV", "node": 2, "clock": 10, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.863094, "peer": 5, "ref": [1, 1]}
+{"kind": "RECV", "node": 2, "clock": 11, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.863195, "peer": 8, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 2, "clock": 11, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8632061, "peer": null, "ref": null}
+{"kind": "RECV", "node": 4, "clock": 10, "key": [9, 5], "packet_kind": "ACK", "wall": 1796429902.863352, "peer": 5, "ref": [1, 1]}
+{"kind": "RECV", "node": 4, "clock": 11, "key": [3, 7], "packet_kind": "ACK", "wall": 1796429902.8634307, "peer": 7, "ref": [1, 1]}
+{"kind": "RECV", "node": 4, "clock": 12, "key": [3, 8], "packet_kind": "ACK", "wall": 1796429902.8635085, "peer": 8, "ref": [1, 1]}
+{"kind": "DELIVERED", "node": 4, "clock": 12, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429902.8635187, "peer": null, "ref": null}
+{"kind": "SEND", "node": 1, "clock": 11, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429902.9996154, "peer": null, "ref": null}
+{"kind": "QUEUED", "node": 1, "clock": 11, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429902.9996278, "peer": null, "ref": null}
+{"kind": "RECV", "node": 4, "clock": 13, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0004892, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 4, "clock": 13, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0004988, "peer": null, "ref": null}
+{"kind": "RECV", "node": 2, "clock": 12, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.000502, "peer": 1, "ref": null}
+{"kind": "SEND", "node": 4, "clock": 14, "key": [14, 4], "packet_kind": "ACK", "wall": 1796429903.0005076, "peer": null, "ref": [11, 1]}
+{"kind": "QUEUED", "node": 2, "clock": 12, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0005114, "peer": null, "ref": null}
+{"kind": "SEND", "node": 2, "clock": 13, "key": [13, 2], "packet_kind": "ACK", "wall": 1796429903.0005212, "peer": null, "ref": [11, 1]}
+{"kind": "RECV", "node": 3, "clock": 12, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.000534, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 3, "clock": 12, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0005436, "peer": null, "ref": null}
+{"kind": "SEND", "node": 3, "clock": 13, "key": [13, 3], "packet_kind": "ACK", "wall": 1796429903.0005534, "peer": null, "ref": [11, 1]}
+{"kind": "RECV", "node": 1, "clock": 14, "key": [13, 2], "packet_kind": "ACK", "wall": 1796429903.001023, "peer": 2, "ref": [11, 1]}
+{"kind": "RECV", "node": 3, "clock": 14, "key": [13, 2], "packet_kind": "ACK", "wall": 1796429903.001062, "peer": 2, "ref": [11, 1]}
+{"kind": "RECV", "node": 1, "clock": 15, "key": [13, 3], "packet_kind": "ACK", "wall": 1796429903.001136, "peer": 3, "ref": [11, 1]}
+{"kind": "RECV", "node": 2, "clock": 14, "key": [13, 3], "packet_kind": "ACK", "wall": 1796429903.0011525, "peer": 3, "ref": [11, 1]}
+{"kind": "RECV", "node": 1, "clock": 16, "key": [14, 4], "packet_kind": "ACK", "wall": 1796429903.0011816, "peer": 4, "ref": [11, 1]}
+{"kind": "RECV", "node": 4, "clock": 15, "key": [13, 2], "packet_kind": "ACK", "wall": 1796429903.001218, "peer": 2, "ref": [11, 1]}
+{"kind": "RECV", "node": 3, "clock": 15, "key": [14, 4], "packet_kind": "ACK", "wall": 1796429903.0012686, "peer": 4, "ref": [11, 1]}
+{"kind": "RECV", "node": 2, "clock": 15, "key": [14, 4], "packet_kind": "ACK", "wall": 1796429903.0013952, "peer": 4, "ref": [11, 1]}
+{"kind": "RECV", "node": 4, "clock": 16, "key": [13, 3], "packet_kind": "ACK", "wall": 1796429903.0017343, "peer": 3, "ref": [11, 1]}
+{"kind": "SEND", "node": 5, "clock": 12, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0102518, "peer": null, "ref": null}
+{"kind": "QUEUED", "node": 5, "clock": 12, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0102644, "peer": null, "ref": null}
+{"kind": "RECV", "node": 8, "clock": 13, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0110762, "peer": 5, "ref": null}
+{"kind": "QUEUED", "node": 8, "clock": 13, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0110853, "peer": null, "ref": null}
+{"kind": "SEND", "node": 8, "clock": 14, "key": [14, 8], "packet_kind": "ACK", "wall": 1796429903.011095, "peer": null, "ref": [12, 5]}
+{"kind": "RECV", "node": 7, "clock": 13, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0112348, "peer": 5, "ref": null}
+{"kind": "QUEUED", "node": 7, "clock": 13, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0112433, "peer": null, "ref": null}
+{"kind": "SEND", "node": 7, "clock": 14, "key": [14, 7], "packet_kind": "ACK", "wall": 1796429903.0112534, "peer": null, "ref": [12, 5]}
+{"kind": "RECV", "node": 7, "clock": 15, "key": [14, 8], "packet_kind": "ACK", "wall": 1796429903.0117908, "peer": 8, "ref": [12, 5]}
+{"kind": "RECV", "node": 5, "clock": 15, "key": [14, 8], "packet_kind": "ACK", "wall": 1796429903.0118093, "peer": 8, "ref": [12, 5]}
+{"kind": "RECV", "node": 8, "clock": 15, "key": [14, 7], "packet_kind": "ACK", "wall": 1796429903.0119846, "peer": 7, "ref": [12, 5]}
+{"kind": "RECV", "node": 5, "clock": 16, "key": [14, 7], "packet_kind": "ACK", "wall": 1796429903.0121448, "peer": 7, "ref": [12, 5]}
+{"kind": "RECV", "node": 8, "clock": 16, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0275514, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 8, "clock": 16, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0275614, "peer": null, "ref": null}
+{"kind": "SEND", "node": 8, "clock": 17, "key": [17, 8], "packet_kind": "ACK", "wall": 1796429903.0275707, "peer": null, "ref": [11, 1]}
+{"kind": "RECV", "node": 7, "clock": 16, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0277216, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 7, "clock": 16, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0277314, "peer": null, "ref": null}
+{"kind": "SEND", "node": 7, "clock": 17, "key": [17, 7], "packet_kind": "ACK", "wall": 1796429903.0277417, "peer": null, "ref": [11, 1]}
+{"kind": "RECV", "node": 8, "clock": 18, "key": [13, 2], "packet_kind": "ACK", "wall": 1796429903.0281498, "peer": 2, "ref": [11, 1]}
+{"kind": "RECV", "node": 7, "clock": 18, "key": [17, 8], "packet_kind": "ACK", "wall": 1796429903.0283005, "peer": 8, "ref": [11, 1]}
+{"kind": "RECV", "node": 8, "clock": 19, "key": [14, 4], "packet_kind": "ACK", "wall": 1796429903.028381, "peer": 4, "ref": [11, 1]}
+{"kind": "RECV", "node": 7, "clock": 19, "key": [13, 2], "packet_kind": "ACK", "wall": 1796429903.028456, "peer": 2, "ref": [11, 1]}
+{"kind": "RECV", "node": 8, "clock": 20, "key": [17, 7], "packet_kind": "ACK", "wall": 1796429903.0284834, "peer": 7, "ref": [11, 1]}
+{"kind": "RECV", "node": 7, "clock": 20, "key": [13, 3], "packet_kind": "ACK", "wall": 1796429903.0285046, "peer": 3, "ref": [11, 1]}
+{"kind": "RECV", "node": 5, "clock": 18, "key": [17, 8], "packet_kind": "ACK", "wall": 1796429903.0287, "peer": 8, "ref": [11, 1]}
+{"kind": "RECV", "node": 5, "clock": 19, "key": [17, 7], "packet_kind": "ACK", "wall": 1796429903.0287936, "peer": 7, "ref": [11, 1]}
+{"kind": "RECV", "node": 5, "clock": 20, "key": [14, 4], "packet_kind": "ACK", "wall": 1796429903.0300567, "peer": 4, "ref": [11, 1]}
+{"kind": "RECV", "node": 7, "clock": 21, "key": [14, 4], "packet_kind": "ACK", "wall": 1796429903.0342898, "peer": 4, "ref": [11, 1]}
+{"kind": "RECV", "node": 5, "clock": 21, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0345447, "peer": 1, "ref": null}
+{"kind": "QUEUED", "node": 5, "clock": 21, "key": [11, 1], "packet_kind": "MSG", "wall": 1796429903.0345528, "peer": null, "ref": null}
+{"kind": "SEND", "node": 5, "clock": 22, "key": [22, 5], "packet_kind": "ACK", "wall": 1796429903.0345626, "peer": null, "ref": [11, 1]}
+{"kind": "RECV", "node": 8, "clock": 23, "key": [22, 5], "packet_kind": "ACK", "wall": 1796429903.0353022, "peer": 5, "ref": [11, 1]}
+{"kind": "RECV", "node": 7, "clock": 23, "key": [22, 5], "packet_kind": "ACK", "wall": 1796429903.0353732, "peer": 5, "ref": [11, 1]}
+{"kind": "RECV", "node": 5, "clock": 23, "key": [13, 2], "packet_kind": "ACK", "wall": 1796429903.0354824, "peer": 2, "ref": [11, 1]}
+{"kind": "RECV", "node": 5, "clock": 24, "key": [13, 3], "packet_kind": "ACK", "wall": 1796429903.0357249, "peer": 3, "ref": [11, 1]}
+{"kind": "RECV", "node": 8, "clock": 24, "key": [13, 3], "packet_kind": "ACK", "wall": 1796429903.0357559, "peer": 3, "ref": [11, 1]}
+{"kind": "RECV", "node": 3, "clock": 16, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0381043, "peer": 5, "ref": null}
+{"kind": "QUEUED", "node": 3, "clock": 16, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0381138, "peer": null, "ref": null}
+{"kind": "SEND", "node": 3, "clock": 17, "key": [17, 3], "packet_kind": "ACK", "wall": 1796429903.038123, "peer": null, "ref": [12, 5]}
+{"kind": "RECV", "node": 1, "clock": 17, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.038161, "peer": 5, "ref": null}
+{"kind": "QUEUED", "node": 1, "clock": 17, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0381706, "peer": null, "ref": null}
+{"kind": "SEND", "node": 1, "clock": 18, "key": [18, 1], "packet_kind": "ACK", "wall": 1796429903.0381808, "peer": null, "ref": [12, 5]}
+{"kind": "RECV", "node": 2, "clock": 16, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0381992, "peer": 5, "ref": null}
+{"kind": "QUEUED", "node": 2, "clock": 16, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0382094, "peer": null, "ref": null}
+{"kind": "SEND", "node": 2, "clock": 17, "key": [17, 2], "packet_kind": "ACK", "wall": 1796429903.0382195, "peer": null, "ref": [12, 5]}
+{"kind": "RECV", "node": 4, "clock": 17, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.0383668, "peer": 5, "ref": null}
+{"kind": "QUEUED", "node": 4, "clock": 17, "key": [12, 5], "packet_kind": "MSG", "wall": 1796429903.038377, "peer": null, "ref": null}
+{"kind": "SEND", "node": 4, "clock": 18, "key": [18, 4], "packet_kind": "ACK", "wall": 1796429903.0383873, "peer": null, "ref": [12, 5]}
+{"kind": "RECV", "node": 2, "clock": 18, "key": [17, 3], "packet_kind": "ACK", "wall": 1796429903.0386193, "peer": 3, "ref": [12, 5]}
+{"kind": "RECV", "node": 1, "clock": 19, "key": [17, 3], "packet_kind": "ACK", "wall": 1796429903.0386512, "peer": 3, "ref": [12, 5]}
+{"kind": "RECV", "node": 1, "clock": 20, "key": [17, 2], "packet_kind": "ACK", "wall": 1796429903.0387304, "peer": 2, "ref": [12, 5]}
+{"kind": "RECV", "node": 2, "clock": 19, "key": [18, 1], "packet_kind": "ACK", "wall": 1796429903.0388057, "peer": 1, "ref": [12, 5]}
+{"kind": "RECV", "node": 3, "clock": 18, "key": [17, 2], "packet_kind": "ACK", "wall": 1796429903.038839, "peer": 2, "ref": [12, 5]}
+{"kind": "RECV", "node": 4, "clock": 19, "key": [18, 1], "packet_kind": "ACK", "wall": 1796429903.0388777, "peer": 1, "ref": [12, 5]}
+{"kind": "RECV", "node": 4, "clock": 20, "key": [17, 2], "packet_kind": "ACK", "wall": 1796429903.0389693, "peer": 2, "ref": [12, 5]}
+{"kind": "RECV", "node": 1, "clock": 21, "key": [18, 4], "packet_kind": "ACK", "wall": 1796429903.0390003, "peer": 4, "ref": [12, 5]}
+{"kind": "RECV", "node": 4, "clock": 21, "key": [17, 3], "packet_kind": "ACK", "wall": 1796429903.0390253, "peer": 3, "ref": [12, 5]}
+{"kind": "RECV", "node": 3, "clock": 19, "key": [18, 1], "packet_kind": "ACK", "wall": 1796429903.039084, "peer": 1, "ref": [12, 5]}
+{"kind": "RECV", "node": 2, "clock": 20, "key": [14, 7], "packet_kind": "ACK", "wall": 1796429903.0391533, "peer": 7, "ref": [12, 5]}
+{"kind": "RECV", "node": 3, "clock": 20, "key": [14, 7], "packet_kind": "ACK", "wall": 1796429903.0391655, "peer": 7, "ref": [12, 5]}
+{"kind": "RECV", "node": 2, "clock": 21, "key": [18, 4], "packet_kind": "ACK", "wall": 1796429903.0392206, "peer": 4, "ref": [12, 5]}
+{"kind": "RECV", "node": 1, "clock": 22, "key": [14, 7], "packet_kind": "ACK", "wall": 1796429903.0392387, "peer": 7, "ref": [12, 5]}
+{"kind": "RECV", "node": 3, "clock": 21, "key": [18, 4], "packet_kind": "ACK", "wall": 1796429903.039364, "peer": 4, "ref": [12, 5]}
+{"kind": "RECV", "node": 1, "clock": 23, "key": [14, 8], "packet_kind": "ACK", "wall": 1796429903.0437598, "peer": 8, "ref": [12, 5]}
+{"kind": "RECV", "node": 2, "clock": 22, "key": [14, 8], "packet_kind": "ACK", "wall": 1796429903.0460193, "peer": 8, "ref": [12, 5]}
+{"kind": "RECV", "node": 4, "clock": 22, "key": [14, 7], "packet_kind": "ACK", "wall": 1796429903.0460465, "peer": 7, "ref": [12, 5]}
+{"kind": "RECV", "node": 4, "clock": 23, "key": [14, 8], "packet_kind": "ACK", "wall": 1796429903.0463111, "peer": 8, "ref": [12, 5]}
+{"kind": "RECV", "node": 3, "clock": 22, "key": [14, 8], "packet_kind": "ACK", "wall": 1796429903.0468824, "peer": 8, "ref": [12, 5]}
+{"kind": "RECV", "node": 3, "clock": 23, "key": [17, 7], "packet_kind": "ACK", "wall": 1796429903.0557876, "peer": 7, "ref": [11, 1]}
+{"kind": "RECV", "node": 2, "clock": 23, "key": [17, 7], "packet_kind": "ACK", "wall": 1796429903.055824, "peer": 7, "ref": [11, 1]}
+{"kind": "RECV", "node": 1, "clock": 24, "key": [17, 7], "packet_kind": "ACK", "wall": 1796429903.0558484, "peer": 7, "ref": [11, 1]}
+{"kind": "RECV", "node": 1, "clock": 25, "key": [17, 8], "packet_kind": "ACK", "wall": 1796429903.060327, "peer": 8, "ref": [11, 1]}
+{"kind": "RECV", "node": 1, "clock": 26, "key": [22, 5], "packet_kind": "ACK", "wall": 1796429903.0622776, "peer": 5, "ref": [11, 1]}
+{"kind": "RECV", "node": 3, "clock": 24, "key": [22, 5], "packet_kind": "ACK", "wall": 1796429903.0622804, "peer": 5, "ref": [11, 1]}
+{"kind": "RECV", "node": 2, "clock": 24, "key": [22, 5], "packet_kind": "ACK", "wall": 1796429903.0623965, "peer": 5, "ref": [11, 1]}
+{"kind": "RECV", "node": 3, "clock": 25, "key": [17, 8], "packet_kind": "ACK", "wall": 1796429903.0624104, "peer": 8, "ref": [11, 1]}
+{"kind": "RECV", "node": 4, "clock": 24, "key": [17, 7], "packet_kind": "ACK", "wall": 1796429903.062516, "peer": 7, "ref": [11, 1]}
+{"kind": "RECV", "node": 2, "clock": 25, "key": [17, 8], "packet_kind": "ACK", "wall": 1796429903.0625188, "peer": 8, "ref": [11, 1]}
+{"kind": "RECV", "node": 4, "clock": 25, "key": [22, 5], "packet_kind": "ACK", "wall": 1796429903.0626175, "peer": 5, "ref": [11, 1]}
+{"kind": "RECV", "node": 4, "clock": 26, "key": [17, 8], "packet_kind": "ACK", "wall": 1796429903.0627964, "peer": 8, "ref": [11, 1]}
+{"kind": "RECV", "node": 8, "clock": 25, "key": [17, 2], "packet_kind": "ACK", "wall": 1796429903.066067, "peer": 2, "ref": [12, 5]}
+{"kind": "RECV", "node": 8, "clock": 26, "key": [18, 1], "packet_kind": "ACK", "wall": 1796429903.0661433, "peer": 1, "ref": [12, 5]}
+{"kind": "RECV", "node": 8, "clock": 27, "key": [18, 4], "packet_kind": "ACK", "wall": 1796429903.0662582, "peer": 4, "ref": [12, 5]}
+{"kind": "RECV", "node": 7, "clock": 24, "key": [17, 2], "packet_kind": "ACK", "wall": 1796429903.0663145, "peer": 2, "ref": [12, 5]}
+{"kind": "RECV", "node": 7, "clock": 25, "key": [17, 3], "packet_kind": "ACK", "wall": 1796429903.0663884, "peer": 3, "ref": [12, 5]}
+{"kind": "RECV", "node": 7, "clock": 26, "key": [18, 1], "packet_kind": "ACK", "wall": 1796429903.0664287, "peer": 1, "ref": [12, 5]}
+{"kind": "RECV", "node": 5, "clock": 25, "key": [18, 4], "packet_kind": "ACK", "wall": 1796429903.0679638, "peer": 4, "ref": [12, 5]}
+{"kind": "RECV", "node": 7, "clock": 27, "key": [18, 4], "packet_kind": "ACK", "wall": 1796429903.0721831, "peer": 4, "ref": [12, 5]}
+{"kind": "RECV", "node": 5, "clock": 26, "key": [18, 1], "packet_kind": "ACK", "wall": 1796429903.0730808, "peer": 1, "ref": [12, 5]}
+{"kind": "RECV", "node": 5, "clock": 27, "key": [17, 2], "packet_kind": "ACK", "wall": 1796429903.0731938, "peer": 2, "ref": [12, 5]}
+{"kind": "RECV", "node": 5, "clock": 28, "key": [17, 3], "packet_kind": "ACK", "wall": 1796429903.0732746, "peer": 3, "ref": [12, 5]}
+{"kind": "RECV", "node": 8, "clock": 28, "key": [17, 3], "packet_kind": "ACK", "wall": 1796429903.0733688, "peer": 3, "ref": [12, 5]}

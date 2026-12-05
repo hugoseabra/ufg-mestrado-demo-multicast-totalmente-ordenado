@@ -1,0 +1,366 @@
+{
+ "mode": "tom",
+ "packets": 224,
+ "multicasts": 4,
+ "meta": {
+  "scenario": "x6",
+  "implicit_ack": false,
+  "injection": false,
+  "target": "aws",
+  "t0": 1796429777.7921975
+ },
+ "nodes": {
+  "1": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "2": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "3": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "4": {
+   "arrivals": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "5": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "6": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "7": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  },
+  "8": {
+   "arrivals": [
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "log": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "balance": "1184.73",
+   "log_hash": "e45d356e531e893a0e896fdfe762a5ff042a47be96bf458b07abc9a11ae369a4",
+   "max_queue": 4,
+   "fifo_held": 0,
+   "stopped": false,
+   "queue": []
+  }
+ }
+}

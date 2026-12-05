@@ -1,0 +1,16 @@
+cenário: i1 — Fig. 5.9 inside one region (deposit and interest)
+modo: sem ordenação
+alvo: aws
+resultado: convergiram
+pacotes: 6; multicasts: 2; pacotes por multicast: 3.0
+fila máxima: 0
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 0.0  p99 0.0
+  nó 2: p50 0.0  p99 0.0
+réplica: saldo | hash do log | entregas
+  nó 1: 1111.00 | bb18f3f01d06 | 2
+  nó 2: 1111.00 | bb18f3f01d06 | 2
+  nó 3: 1111.00 | bb18f3f01d06 | 2
+  nó 4: 1111.00 | bb18f3f01d06 | 2
+invariantes: ok

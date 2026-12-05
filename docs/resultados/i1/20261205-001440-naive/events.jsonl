@@ -1,0 +1,16 @@
+{"kind": "SEND", "node": 1, "clock": 1, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.9637008, "peer": null, "ref": null}
+{"kind": "DELIVERED", "node": 1, "clock": 1, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.9637086, "peer": null, "ref": null}
+{"kind": "RECV", "node": 2, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.9644358, "peer": 1, "ref": null}
+{"kind": "DELIVERED", "node": 2, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.9644418, "peer": null, "ref": null}
+{"kind": "RECV", "node": 3, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.9645476, "peer": 1, "ref": null}
+{"kind": "DELIVERED", "node": 3, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.964553, "peer": null, "ref": null}
+{"kind": "RECV", "node": 4, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.9645543, "peer": 1, "ref": null}
+{"kind": "DELIVERED", "node": 4, "clock": 2, "key": [1, 1], "packet_kind": "MSG", "wall": 1796429674.96456, "peer": null, "ref": null}
+{"kind": "SEND", "node": 2, "clock": 3, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.9686668, "peer": null, "ref": null}
+{"kind": "DELIVERED", "node": 2, "clock": 3, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.9686754, "peer": null, "ref": null}
+{"kind": "RECV", "node": 3, "clock": 4, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.9692924, "peer": 2, "ref": null}
+{"kind": "DELIVERED", "node": 3, "clock": 4, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.969298, "peer": null, "ref": null}
+{"kind": "RECV", "node": 1, "clock": 4, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.9693494, "peer": 2, "ref": null}
+{"kind": "DELIVERED", "node": 1, "clock": 4, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.969355, "peer": null, "ref": null}
+{"kind": "RECV", "node": 4, "clock": 4, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.9694695, "peer": 2, "ref": null}
+{"kind": "DELIVERED", "node": 4, "clock": 4, "key": [3, 2], "packet_kind": "MSG", "wall": 1796429674.9694748, "peer": null, "ref": null}
