@@ -1,0 +1,20 @@
+cenário: x4 — One slow link (800 ms) slows delivery everywhere
+modo: ordem total
+alvo: aws com injeção
+resultado: convergiram
+pacotes: 112; multicasts: 2; pacotes por multicast: 56.0
+fila máxima: 2
+retidos FIFO: 0
+latência de entrega no próprio emissor (ms):
+  nó 1: p50 1660.6  p99 1660.6
+  nó 2: p50 859.5  p99 859.5
+réplica: saldo | hash do log | entregas
+  nó 1: 1111.00 | cbb8e3328915 | 2
+  nó 2: 1111.00 | cbb8e3328915 | 2
+  nó 3: 1111.00 | cbb8e3328915 | 2
+  nó 4: 1111.00 | cbb8e3328915 | 2
+  nó 5: 1111.00 | cbb8e3328915 | 2
+  nó 6: 1111.00 | cbb8e3328915 | 2
+  nó 7: 1111.00 | cbb8e3328915 | 2
+  nó 8: 1111.00 | cbb8e3328915 | 2
+invariantes: ok
