@@ -16,6 +16,18 @@ Todas as ferramentas (Terraform, Ansible, AWS CLI) rodam **no seu computador** e
 
 O `make wake` refaz os passos 2 a 5 depois de ligar as instâncias, porque sem Elastic IP os endereços mudam a cada vez que elas são ligadas.
 
+## De onde vem a configuração de cada réplica (`node.yaml`)
+
+Cada réplica lê, ao iniciar, o arquivo `/etc/tom/node.yaml` da sua própria máquina. Esse arquivo não está no repositório e ninguém o escreve à mão: ele é gerado em cadeia, a cada `make deploy`, `make wake` ou `make update`.
+
+1. **Terraform** cria as máquinas e grava `infra/ansible/inventory.yml` no seu computador, com o número, a região, a zona e o IP de cada nó.
+2. **Ansible** lê esse inventário e, para cada máquina, preenche o modelo [`ansible/roles/node/templates/node.yaml.j2`](ansible/roles/node/templates/node.yaml.j2) e grava o resultado em `/etc/tom/node.yaml` nela.
+3. **A réplica** (contêiner Docker) recebe a pasta `/etc/tom` somente para leitura e carrega o arquivo ao subir.
+
+O arquivo diz quem a réplica é (`node_id`, região, zona), em que portas escuta e quem são as outras (`peers`, o IP de cada uma). Como os IPs mudam quando as máquinas são religadas, o `make wake` gera tudo de novo.
+
+No simulador não existe `node.yaml`: as réplicas são objetos dentro de um único programa. O teste de integração local, que sobe 4 réplicas de verdade no seu computador, cria arquivos temporários equivalentes, um por réplica ([`tests/integration/conftest.py`](../tests/integration/conftest.py)).
+
 ## Versão do código nas máquinas
 
 O código nas máquinas é sempre o de uma **tag** do repositório público (`REF`, padrão no Makefile), nunca o da sua pasta local. Assim o que roda na AWS é o que foi testado.
