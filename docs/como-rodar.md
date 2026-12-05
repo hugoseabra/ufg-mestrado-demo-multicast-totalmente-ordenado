@@ -183,5 +183,6 @@ Rode `make stop` sempre que terminar: instância ligada consome o crédito do la
 | `make deploy` falha depois de uma pausa | as instâncias existem mas estão paradas, com IPs novos | usar `make wake` |
 | `ansible-playbook: command not found` | Ansible não instalado | instalar (passo C1) e repetir `make deploy` |
 | Ansible falha em "Clock offset must stay under 5 ms" | o relógio da máquina ainda está sincronizando logo após ligar | esperar um minuto e repetir `make deploy` |
+| `PermissionError: ... 'docs/resultados/<cenário>/...'` no `make demo` | a pasta de resultados em `va-a` ficou com dono `root` | `make runner` e repetir o cenário |
 | `409` ao rodar um cenário | relógio do nó atrasado ou chamada lenta; o runner se recusa a disparar atrasado | repetir o cenário |
 | `pathspec 'v0.1.x' did not match` no passo "Clone the fixed tag" | a tag pedida não existe no GitHub | usar a tag padrão do Makefile; para publicar outra versão, veja [`infra/README.md`](../infra/README.md) |

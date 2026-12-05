@@ -22,7 +22,7 @@ VA_A       = $$($(PYTHON) -c "import yaml;print(yaml.safe_load(open('$(INVENTORY
 SSH        = ssh -i $(SSH_KEY) -o StrictHostKeyChecking=no -o LogLevel=ERROR ec2-user@$(VA_A)
 IDS        = $(TF) output -json instance_ids | $(PYTHON) -c "import json,sys;print(' '.join(json.load(sys.stdin)['$(1)']))"
 
-.PHONY: help test lint format demo-sim check keys deploy wake update health measure demo demo-all divergence stop destroy
+.PHONY: help test lint format demo-sim check keys deploy wake update runner health measure demo demo-all divergence stop destroy
 
 help:  ## list the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -77,6 +77,9 @@ update: check  ## install a new tag on the running fleet: git push origin v0.1.x
 	$(PLAYBOOK) site.yml -e repo_ref=$(REF) -e topology=$(TOPOLOGY) -e rebuild=true
 	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 	$(MAKE) health
+
+runner:  ## reinstall only the runner and panel on va-a (also repairs the results folder permissions)
+	$(PLAYBOOK) panel.yml -e repo_ref=$(REF)
 
 health:  ## GET /health on every node, from va-a
 	$(SSH) "cd /opt/tom && /opt/tom-venv/bin/python -c \"import httpx; from tom.runner.aws_target import load_inventory, _base; [print(n, httpx.get(_base(h)+'/health', timeout=3).status_code) for n, h in sorted(load_inventory('infra/ansible/inventory.yml').items())]\""

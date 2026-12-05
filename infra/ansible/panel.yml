@@ -23,9 +23,11 @@
         src: inventory.yml
         dest: "{{ repo_dir }}/infra/ansible/inventory.yml"
         mode: "0644"
-    - name: Results directory owned by ec2-user
+    # Recursive: the cloned tag already carries docs/resultados/<scenario>/ (root-owned after the
+    # clone), and every run creates a new folder inside those.
+    - name: Results directory, with everything under it, owned by ec2-user
       ansible.builtin.file:
         path: "{{ repo_dir }}/docs/resultados"
         state: directory
         owner: ec2-user
-        mode: "0755"
+        recurse: true
